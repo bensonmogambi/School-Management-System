@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<div class="card"><h2>Vehicles</h2><table><tr><th>Vehicle</th><th class="num">Seats</th><th>Insurance</th><th>Inspection</th><th class="num">Odometer</th><th>Service</th></tr>
+{% for v in vehicles %}<tr><td>{{ v }}</td><td class="num">{{ v.capacity }}</td>
+<td>{{ v.insurance_expiry|date:"d M Y"|default:"—" }}{% if v.insurance_expiry and v.insurance_expiry <= soon %} <span class="badge {% if v.insurance_expiry < today %}bad{% else %}warn{% endif %}">due</span>{% endif %}</td>
+<td>{{ v.inspection_expiry|date:"d M Y"|default:"—" }}{% if v.inspection_expiry and v.inspection_expiry <= soon %} <span class="badge {% if v.inspection_expiry < today %}bad{% else %}warn{% endif %}">due</span>{% endif %}</td>
+<td class="num">{{ v.odometer_km|intcomma }}</td><td>{% if v.service_due %}<span class="badge warn">Due at {{ v.next_service_km|intcomma }} km</span>{% else %}Next at {{ v.next_service_km|intcomma }} km{% endif %}</td></tr>{% endfor %}</table>
+<p><a href="/admin/transport/fuellog/add/">Log fuel</a> · <a href="/admin/transport/maintenancelog/add/">Log maintenance</a> · <a href="/admin/transport/vehicle/">Manage vehicles</a> · <a href="{% url 'expiring_documents' %}">Driver licences and PSV badges</a></p></div>
+<div class="card"><h2>Routes</h2><table><tr><th>Route</th><th>Vehicle</th><th>Driver</th><th>Attendant</th><th class="num">Riders</th><th class="num">Two-way fee</th></tr>
+{% for r in routes %}<tr><td>{{ r }}</td><td>{{ r.vehicle|default:"—" }}</td><td>{{ r.driver|default:"—" }}</td><td>{{ r.attendant|default:"—" }}</td><td class="num">{{ r.riders.count }}</td><td class="num">{{ r.fee_two_way|floatformat:0|intcomma }}</td></tr>{% endfor %}</table>
+<p><a href="/admin/transport/route/">Routes and stops</a> · <a href="/admin/transport/studenttransport/">Assign students</a></p></div>
+<div class="card"><h2>Today's trips</h2><table>{% for t in trips %}<tr><td>{{ t.route }}</td><td>{{ t.get_run_display }}</td><td>{% if t.ended_at %}Ended {{ t.ended_at|time:"H:i" }}{% elif t.started_at %}<span class="badge good">On the road since {{ t.started_at|time:"H:i" }}</span>{% endif %}</td><td>{{ t.checks.count }} checks</td></tr>{% empty %}<tr><td class="muted">No trips yet today.</td></tr>{% endfor %}</table></div>
+{% endblock %}

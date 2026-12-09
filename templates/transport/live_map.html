@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<div class="card"><div id="map"></div><p class="muted" id="status">Loading positions…</p>
+<p class="muted">Positions come from GPS trackers or the driver's phone posting to <code>/transport/api/gps/</code> with a device token (set up under <a href="/admin/core/device/">Devices</a>). Buses not heard from in 30 minutes are hidden.</p></div>
+{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([-1.286, 36.817], 11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);
+const markers = {}; let fitted = false;
+async function refresh() {
+  try {
+    const data = await (await fetch('{% url "bus_positions" %}')).json();
+    const pts = [];
+    data.vehicles.forEach(v => {
+      const label = `<strong>${v.vehicle}</strong><br>${v.routes.join(', ')}<br>${v.speed} km/h at ${v.at}`;
+      if (markers[v.vehicle]) markers[v.vehicle].setLatLng([v.lat, v.lng]).setPopupContent(label);
+      else markers[v.vehicle] = L.marker([v.lat, v.lng]).addTo(map).bindPopup(label);
+      pts.push([v.lat, v.lng]);
+    });
+    if (pts.length && !fitted) { map.fitBounds(pts, {maxZoom: 14, padding: [40, 40]}); fitted = true; }
+    document.getElementById('status').textContent = `${data.vehicles.length} bus(es) reporting · updated ${new Date().toLocaleTimeString()}`;
+  } catch (e) { document.getElementById('status').textContent = 'Could not load positions.'; }
+}
+refresh(); setInterval(refresh, 15000);
+</script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+{% if allocations %}<div class="card"><h2>My subjects</h2><p class="muted">Pick an exam, then click your class.</p>
+<form method="get"><div class="form-row"><div><label>Exam</label><select name="exam" required>{% for e in exams %}<option value="{{ e.pk }}">{{ e }} ({{ e.institution }})</option>{% endfor %}</select></div></div>
+<table>{% for a in allocations %}<tr><td>{{ a.stream }}</td><td>{{ a.subject }}</td><td><button class="btn small" name="go" value="1" onclick="this.form.stream.value='{{ a.stream_id }}';this.form.subject.value='{{ a.subject_id }}'">Enter marks</button></td></tr>{% endfor %}</table>
+<input type="hidden" name="stream"><input type="hidden" name="subject"></form></div>{% endif %}
+<div class="card"><h2>Any class and subject</h2>
+<form method="get" class="form-row">
+<div><label>Exam</label><select name="exam">{% for e in exams %}<option value="{{ e.pk }}">{{ e }} ({{ e.institution }})</option>{% empty %}<option value="">No exams this term</option>{% endfor %}</select></div>
+<div><label>Class</label><select name="stream">{% for s in streams %}<option value="{{ s.pk }}">{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
+<div><label>Subject</label><select name="subject">{% for s in subjects %}<option value="{{ s.pk }}">{{ s.institution.code }} {{ s }}</option>{% endfor %}</select></div>
+<div><button class="btn">Open</button></div></form>
+<p class="muted">Exams are set up under <a href="/admin/academics/exam/">Exams</a>.</p></div>
+{% endblock %}

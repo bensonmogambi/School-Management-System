@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block actions %}<form method="get" style="display:inline"><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" onchange="this.form.submit()"></form>{% endblock %}
+{% block content %}
+<div class="grid cols-3"><div class="stat"><div class="label">Present</div><div class="value">{{ totals.present }}</div></div><div class="stat"><div class="label">Not clocked in</div><div class="value">{{ totals.absent }}</div></div><div class="stat"><div class="label">On leave</div><div class="value">{{ totals.leave }}</div></div></div>
+{% for r in rows %}<div class="card" style="margin-top:16px"><h2>{{ r.institution }} · {{ r.category }}: {{ r.present|length }} present</h2>
+<table>{% for s, a in r.present %}<tr><td>{{ s.full_name }}</td><td>{{ s.get_job_title_display }}</td><td>In {{ a.clock_in|time:"H:i" }}{% if a.clock_out %} · out {{ a.clock_out|time:"H:i" }}{% endif %}</td><td><span class="badge good">{{ a.get_method_display }}</span></td></tr>{% endfor %}
+{% for s in r.leave %}<tr><td>{{ s.full_name }}</td><td>{{ s.get_job_title_display }}</td><td colspan="2"><span class="badge">On leave</span></td></tr>{% endfor %}
+{% for s in r.absent %}<tr><td>{{ s.full_name }}</td><td>{{ s.get_job_title_display }}</td><td colspan="2"><span class="badge warn">Not clocked in</span></td></tr>{% endfor %}</table></div>{% endfor %}
+{% endblock %}

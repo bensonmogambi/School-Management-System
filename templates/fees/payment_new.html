@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+{% if not student %}
+<form method="get" class="form-row"><div><label>Find student (admission no. or name)</label><input name="q" value="{{ q }}" autofocus size="34"></div><div><button class="btn">Search</button></div></form>
+{% if matches %}<div class="card"><table>{% for s in matches %}<tr><td>{{ s.admission_no }}</td><td>{{ s.full_name }}</td><td>{{ s.institution }}</td><td><a class="btn small" href="?student={{ s.pk }}">Select</a></td></tr>{% endfor %}</table></div>{% elif q %}<p class="muted">No student found.</p>{% endif %}
+{% else %}
+<div class="card" style="max-width:640px"><h2>{{ student.full_name }} · {{ student.admission_no }}</h2>
+<p>Current balance: <strong>{{ CURRENCY }} {{ balance|floatformat:0|intcomma }}</strong> · <a href="{% url 'statement' student.pk %}">Statement</a> · <a href="?">Change student</a></p>
+<form method="post">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}">
+<div class="form-row"><div><label>Amount ({{ CURRENCY }})</label><input name="amount" required inputmode="decimal"></div>
+<div><label>Method</label><select name="method">{% for v, l in methods %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+<div><label>Date</label><input type="date" name="date" value="{{ today|date:'Y-m-d' }}"></div></div>
+<div class="form-row"><div><label>Reference (M-Pesa code, slip or cheque no.)</label><input name="reference" required size="24"></div>
+<div><label>Paid by</label><input name="payer" size="24"></div></div>
+<button class="btn">Issue receipt</button></form></div>
+{% endif %}
+{% endblock %}

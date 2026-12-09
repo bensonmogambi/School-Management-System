@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+{% include "finance/_period.html" %}
+<div class="grid cols-4">
+<div class="stat"><div class="label">Cash, bank and M-Pesa</div><div class="value">{{ cash_total|floatformat:0|intcomma }}</div></div>
+<div class="stat"><div class="label">Income in period</div><div class="value">{{ inc.total_income|floatformat:0|intcomma }}</div><div class="sub">Expenses {{ inc.total_expense|floatformat:0|intcomma }}</div></div>
+<div class="stat"><div class="label">Fees owed to school</div><div class="value">{{ receivable|floatformat:0|intcomma }}</div><div class="sub"><a href="{% url 'arrears' %}">Arrears aging</a></div></div>
+<div class="stat"><div class="label">Owed to suppliers</div><div class="value">{{ payable|floatformat:0|intcomma }}</div>{% if pending %}<div class="sub"><a href="{% url 'approvals' %}">{{ pending }} approval(s) pending</a></div>{% endif %}</div>
+</div>
+<div class="grid cols-2" style="margin-top:16px">
+<div class="card"><h2>Cash accounts</h2><table>{% for a, b in cash %}<tr><td>{{ a.name }}</td><td class="num">{{ b|floatformat:2|intcomma }}</td></tr>{% endfor %}</table>
+<p><a href="{% url 'income_statement' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">Income statement</a> · <a href="{% url 'cash_flow' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">Cash flow</a> · <a href="{% url 'trial_balance' %}?end={{ end|date:'Y-m-d' }}">Trial balance</a></p></div>
+<div class="card"><h2>Supplier bills to pay</h2><table>{% for b in bills_due %}<tr><td>{{ b.supplier }}</td><td>{{ b.bill_no }}</td><td>{{ b.due_on|date:"d M"|default:"" }}</td><td class="num">{{ b.outstanding|floatformat:0|intcomma }}</td></tr>{% empty %}<tr><td class="muted">Nothing outstanding.</td></tr>{% endfor %}</table></div>
+</div>
+{% if budgets_over %}<div class="card"><h2>Budgets at 90% or more</h2><table>{% for b in budgets_over %}<tr><td>{{ b.budget.department }}</td><td>{{ b.budget.account.name }}</td><td class="num">{{ b.used_pct|floatformat:0 }}%</td></tr>{% endfor %}</table></div>{% endif %}
+<div class="card"><h2>Latest ledger entries</h2><table><tr><th>Date</th><th>Memo</th><th>Lines</th></tr>
+{% for e in recent %}<tr><td>{{ e.date|date:"d M" }}</td><td>{{ e.memo }}</td><td class="muted">{% for l in e.lines.all %}{{ l.account.code }} {% if l.debit %}Dr {{ l.debit|floatformat:0|intcomma }}{% else %}Cr {{ l.credit|floatformat:0|intcomma }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
+<p><a href="/admin/finance/journalentry/">All journal entries</a> · <a href="/admin/finance/journalentry/add/">Manual journal</a> · <a href="/admin/finance/otherincome/add/">Record other income</a> · <a href="/admin/finance/directexpense/add/">Record an expense</a> · <a href="/admin/finance/pettycashvoucher/add/">Petty cash voucher</a> · <a href="/admin/finance/supplierbill/add/">Supplier bill</a></p></div>
+{% endblock %}

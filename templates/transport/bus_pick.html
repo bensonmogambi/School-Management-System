@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:520px"><h2>Start a trip</h2>
+<form method="post">{% csrf_token %}<div class="form-row"><div><label>Route</label><select name="route">{% for r in routes %}<option value="{{ r.pk }}">{{ r }}</option>{% endfor %}</select></div>
+<div><label>Run</label><select name="run"><option value="AM" {% if run == "AM" %}selected{% endif %}>Morning</option><option value="PM" {% if run == "PM" %}selected{% endif %}>Evening</option></select></div>
+<div><label>Odometer (km)</label><input name="odometer" inputmode="numeric" size="8"></div></div><button class="btn">Start / continue trip</button></form></div>
+<div class="card"><h2>Today</h2><table>{% for t in trips %}<tr><td>{{ t.route }}</td><td>{{ t.get_run_display }}</td><td>{% if t.ended_at %}Ended{% else %}<a class="btn small" href="{% url 'bus_trip' t.pk %}">Open</a>{% endif %}</td></tr>{% empty %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

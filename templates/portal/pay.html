@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<div class="card" style="max-width:560px"><p>Fee balance: <strong>{{ CURRENCY }} {{ balance|floatformat:0|intcomma }}</strong>{% if c.takes_lunch %} · Lunch balance: <strong>{{ CURRENCY }} {{ lunch.balance|default:0|floatformat:0|intcomma }}</strong>{% endif %}</p>
+{% if online %}<h2>Pay with M-Pesa on your phone</h2>
+<form method="post">{% csrf_token %}<div class="form-row">{% if c.takes_lunch %}<div><label>Paying for</label><select name="purpose"><option value="FEES">School fees</option><option value="LUNCH" {% if purpose == "LUNCH" %}selected{% endif %}>Lunch top-up</option></select></div>{% endif %}<div><label>Amount</label><input name="amount" value="{% if purpose != "LUNCH" and balance > 0 %}{{ balance|floatformat:0 }}{% endif %}" inputmode="numeric" required></div>
+<div><label>M-Pesa number</label><input name="phone" value="{{ phone }}" required></div></div><button class="btn good">Send payment request</button></form>
+<p class="muted">You will get a prompt on your phone. Enter your M-Pesa PIN to finish.</p>{% endif %}
+<h2 style="margin-top:16px">Pay by Paybill</h2>
+<ol><li>M-Pesa → Lipa na M-Pesa → Pay Bill</li><li>Business number: <strong>{{ shortcode|default:"(ask the school office)" }}</strong></li><li>Account number: <strong>{{ c.admission_no }}</strong></li><li>Enter the amount and your PIN.</li></ol>
+{% if c.takes_lunch %}<p>For <strong>lunch</strong>, use account number <strong>LUNCH {{ c.admission_no }}</strong> instead. Lunch is taken from this balance each day {{ c.first_name }} is in school.</p>{% endif %}
+<p class="muted">Payments to the right account number are receipted automatically and you will get an SMS.</p></div>
+{% endblock %}

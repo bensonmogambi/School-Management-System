@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post">{% csrf_token %}<div class="card"><table><tr><th>Student</th><th>Status</th></tr>
+{% for r in rows %}<tr><td>{{ r.s.full_name }} <span class="muted">{{ r.s.admission_no }}</span></td><td>{% for code, label in choices %}<label style="display:inline-block;margin-right:12px;color:inherit"><input type="radio" name="s_{{ r.s.pk }}" value="{{ code }}" {% if r.status == code %}checked{% endif %}> {{ label }}</label>{% endfor %}</td></tr>
+{% empty %}<tr><td class="muted">No boarders allocated to this dorm.</td></tr>{% endfor %}</table></div>
+<button class="btn">Save roll call</button></form>
+<p class="muted">Students out on an approved exeat or in the sick bay are pre-filled. The deputy and Principal are notified of anyone absent.</p>
+{% endblock %}

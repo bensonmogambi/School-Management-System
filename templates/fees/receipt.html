@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px">
+<h2>{{ SCHOOL_NAME }}</h2><p class="muted">{{ p.student.institution }} · Official receipt</p>
+<table>
+<tr><td>Receipt no.</td><td><strong>{{ p.receipt_no }}</strong></td></tr>
+<tr><td>Date</td><td>{{ p.date|date:"j F Y" }}</td></tr>
+<tr><td>Student</td><td>{{ p.student.full_name }} ({{ p.student.admission_no }})</td></tr>
+<tr><td>Amount</td><td><strong>{{ CURRENCY }} {{ p.amount|floatformat:2|intcomma }}</strong></td></tr>
+<tr><td>Method</td><td>{{ p.get_method_display }} · {{ p.reference }}</td></tr>
+{% if p.payer %}<tr><td>Paid by</td><td>{{ p.payer }}</td></tr>{% endif %}
+<tr><td>Balance after payment</td><td>{{ CURRENCY }} {{ balance|floatformat:2|intcomma }}</td></tr>
+{% if p.received_by %}<tr><td>Received by</td><td>{{ p.received_by }}</td></tr>{% endif %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small" href="/admin/finance/spendrequest/add/">New spend request</a>{% endblock %}
+{% block content %}
+<div class="card"><h2>Waiting for approval</h2>
+<table><tr><th>Requested</th><th>By</th><th>Description</th><th class="num">Amount</th><th>Next approver</th><th>History</th><th></th></tr>
+{% for p in pending %}<tr><td>{{ p.r.created|date:"d M" }}</td><td>{{ p.r.requested_by }}</td><td>{{ p.r.description }}<br><span class="muted">{{ p.r.account.name }}{% if p.r.department %} · {{ p.r.department }}{% endif %}</span></td><td class="num">{{ p.r.amount|floatformat:0|intcomma }}</td>
+<td>Level {{ p.rule.level }}: {{ p.rule.approver_role }}</td><td class="muted">{% for d in p.decisions %}L{{ d.level }} {{ d.decided_by }} {% if d.approved %}✓{% else %}✗{% endif %}<br>{% endfor %}</td>
+<td>{% if p.mine %}<form method="post">{% csrf_token %}<input type="hidden" name="request" value="{{ p.r.pk }}"><input name="comment" placeholder="Comment" size="14"> <button class="btn small good" name="decision" value="approve">Approve</button> <button class="btn small danger" name="decision" value="reject">Reject</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">Nothing waiting.</td></tr>{% endfor %}</table>
+<p class="muted">Limits and approvers are set under <a href="/admin/finance/approvalrule/">Approval rules</a>. Bills, petty cash vouchers and expenses at or above the lowest limit cannot be saved without an approved request.</p></div>
+<div class="card"><h2>My requests</h2><table>{% for r in mine %}<tr><td>{{ r.created|date:"d M" }}</td><td>{{ r.description }}</td><td class="num">{{ r.amount|floatformat:0|intcomma }}</td><td>{{ r.get_status_display }}</td></tr>{% empty %}<tr><td class="muted">None.</td></tr>{% endfor %}</table></div>
+{% endblock %}

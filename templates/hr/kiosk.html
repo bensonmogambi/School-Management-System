@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+{% if result %}<div class="card" style="border-color:var(--good)"><h2>{% if result.what == "in" %}Welcome, {{ result.staff.first_name }}: clocked in at {{ result.time|time:"H:i" }}{% elif result.what == "out" %}Goodbye, {{ result.staff.first_name }}: clocked out at {{ result.time|time:"H:i" }}{% else %}{{ result.staff.first_name }}, you are already clocked in ({{ result.time|time:"H:i" }}){% endif %}</h2></div>{% endif %}
+<div class="grid cols-2">
+<div class="card"><h2>Scan your badge</h2>
+<video id="cam" playsinline muted style="width:100%;max-height:260px;background:#000;border-radius:8px"></video>
+<form method="post" id="qrform">{% csrf_token %}<input type="hidden" name="qr" id="qr"></form>
+<p class="muted" id="camnote">Starting camera…</p></div>
+<div class="card"><h2>Or use your PIN</h2>
+<form method="post">{% csrf_token %}<div style="margin-bottom:10px"><label>Staff number</label><input name="staff_no" required autocomplete="off"></div>
+<div style="margin-bottom:12px"><label>PIN</label><input name="pin" type="password" inputmode="numeric" maxlength="6" required autocomplete="off"></div>
+<button class="btn">Clock in / out</button></form>
+<p class="muted">The first entry of the day clocks you in; the next one clocks you out.</p></div></div>
+{% endblock %}
+{% block scripts %}<script>
+(async function () {
+  const note = document.getElementById('camnote');
+  if (!('BarcodeDetector' in window)) { note.textContent = 'This browser cannot scan QR codes. Use your PIN, or open this page in Chrome on Android.'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = document.getElementById('cam'); video.srcObject = stream; await video.play();
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    note.textContent = 'Hold your badge up to the camera.';
+    const tick = async () => {
+      const codes = await detector.detect(video).catch(() => []);
+      if (codes.length) { document.getElementById('qr').value = codes[0].rawValue; document.getElementById('qrform').submit(); return; }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { note.textContent = 'Camera not available. Use your PIN.'; }
+})();
+</script>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small secondary" href="?format=csv{% if inst %}&institution={{ inst.pk }}{% endif %}">Download CSV</a>{% endblock %}
+{% block content %}
+<form method="get" class="form-row no-print"><div><label>Institution</label><select name="institution" onchange="this.form.submit()"><option value="">All</option>{% for i in institutions %}<option value="{{ i.pk }}" {% if i == inst %}selected{% endif %}>{{ i }}</option>{% endfor %}</select></div></form>
+<div class="card" style="overflow-x:auto"><h2>Outstanding fees as of {{ r.as_of|date:"j F Y" }}: {{ CURRENCY }} {{ r.grand_total|floatformat:0|intcomma }}</h2>
+<table><tr><th>Student</th><th>Class</th>{% for l in r.labels %}<th class="num">{{ l }}</th>{% endfor %}<th class="num">Total</th></tr>
+{% for row in r.rows %}<tr><td><a href="{% url 'statement' row.student.pk %}">{{ row.student.full_name }}</a> <span class="muted">{{ row.student.admission_no }}</span></td><td>{{ row.student.stream|default:"" }}</td>{% for b in row.buckets %}<td class="num">{% if b %}{{ b|floatformat:0|intcomma }}{% endif %}</td>{% endfor %}<td class="num"><strong>{{ row.total|floatformat:0|intcomma }}</strong></td></tr>
+{% empty %}<tr><td colspan="8" class="muted">No arrears.</td></tr>{% endfor %}
+<tr class="total"><td colspan="2">Total</td>{% for t in r.totals %}<td class="num">{{ t|floatformat:0|intcomma }}</td>{% endfor %}<td class="num">{{ r.grand_total|floatformat:0|intcomma }}</td></tr></table>
+<p class="muted">Payments are applied to the oldest invoice first. Each unpaid amount is aged from its invoice due date.</p></div>
+{% if user.role != "DEPUTY" %}<div class="card no-print"><h2>Send fee balance SMS</h2>
+<form method="post" action="{% url 'send_balance_sms' %}" class="form-row" onsubmit="return confirm('Send fee balance SMS to parents now?')">{% csrf_token %}
+<div><label>Institution</label><select name="institution"><option value="">All</option>{% for i in institutions %}<option value="{{ i.pk }}">{{ i }}</option>{% endfor %}</select></div>
+<div><label>Only balances of at least ({{ CURRENCY }})</label><input name="min_balance" value="1000" size="10"></div>
+<div><button class="btn">Send SMS</button></div></form></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+{% if not student %}<form method="get" class="form-row"><div><label>Find boarder</label><input name="q" value="{{ q }}" autofocus size="30"></div><div><button class="btn">Search</button></div></form>
+{% if matches %}<div class="card"><table>{% for s in matches %}<tr><td>{{ s.admission_no }}</td><td>{{ s.full_name }}</td><td><a class="btn small" href="?student={{ s.pk }}">Select</a></td></tr>{% endfor %}</table></div>{% endif %}
+{% else %}
+<div class="grid cols-2"><div class="card"><h2>{{ student.full_name }} · {{ student.admission_no }}</h2>
+<p>Balance: <strong style="font-size:22px">{{ CURRENCY }} {{ account.balance|floatformat:0|intcomma }}</strong><br><span class="muted">Spent today {{ account.spent_today|floatformat:0 }} of daily limit {{ account.daily_limit|floatformat:0 }}{% if account.frozen %} · <span class="badge bad">Frozen</span>{% endif %}</span></p>
+<form method="post" class="form-row">{% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}">
+<div><label>Type</label><select name="kind"><option value="WITHDRAWAL">Canteen / withdrawal</option><option value="DEPOSIT">Deposit</option></select></div>
+<div><label>Amount</label><input name="amount" size="8" required inputmode="decimal"></div>
+<div><label>Item / note</label><input name="description" size="18"></div><div><button class="btn">Record</button></div></form>
+<p><a href="?">Next student</a></p></div>
+<div class="card"><h2>Recent</h2><table>{% for t in history %}<tr><td>{{ t.date|date:"d M H:i" }}</td><td>{{ t.get_kind_display }}</td><td>{{ t.description }}</td><td class="num">{{ t.amount|floatformat:0 }}</td></tr>{% empty %}<tr><td class="muted">No transactions.</td></tr>{% endfor %}</table></div></div>
+{% endif %}
+{% endblock %}

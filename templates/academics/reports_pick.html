@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}<div class="card"><form onsubmit="location.href='/academics/reports/'+this.term.value+'/'+this.stream.value+'/';return false" class="form-row">
+<div><label>Term</label><select name="term">{% for t in terms %}<option value="{{ t.pk }}" {% if t == current %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div><label>Class</label><select name="stream">{% for s in streams %}<option value="{{ s.pk }}">{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
+<div><button class="btn">Generate report cards</button></div></form>
+<p class="muted">Class teachers add comments first: <em>My day → Report comments</em>.</p></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card" style="width:320px;text-align:center"><h2>{{ SCHOOL_NAME }}</h2>
+{% if staff.photo %}<img class="photo lg" src="{{ staff.photo.url }}" alt="">{% endif %}
+<p><strong>{{ staff.full_name }}</strong><br>{{ staff.get_job_title_display }} · {{ staff.staff_no }}</p>
+<div>{{ svg|safe }}</div><p class="muted">Scan at the clock-in kiosk</p></div>
+{% endblock %}

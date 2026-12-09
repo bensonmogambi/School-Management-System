@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}<div class="card"><table><tr><th>Exam</th><th>Institution</th><th>Term</th><th></th></tr>
+{% for e in exams %}<tr><td>{{ e.name }}</td><td>{{ e.institution }}</td><td>{{ e.term }}</td><td><a class="btn small" href="{% url 'results' e.pk %}">Results</a></td></tr>
+{% empty %}<tr><td class="muted">No exams yet.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card"><p>{{ s.full_name }} · {{ s.admission_no }} · {{ s.institution }} · {{ s.stream|default:"" }}</p>
+<table><tr><th>Date</th><th>Ref</th><th>Description</th><th class="num">Charges</th><th class="num">Payments / waivers</th><th class="num">Balance</th></tr>
+{% for r in rows %}<tr><td>{{ r.date|date:"d M Y" }}</td><td>{{ r.ref }}</td><td>{{ r.desc }}</td><td class="num">{% if r.debit %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td><td class="num">{% if r.credit %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td><td class="num">{{ r.balance|floatformat:2|intcomma }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No transactions.</td></tr>{% endfor %}
+<tr class="total"><td colspan="5">Balance due</td><td class="num">{{ CURRENCY }} {{ balance|floatformat:2|intcomma }}</td></tr></table></div>
+{% endblock %}

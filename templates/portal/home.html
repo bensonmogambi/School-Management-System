@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<div class="grid cols-2">{% for k in kids %}
+<div class="card"><div style="display:flex;gap:14px">{% if k.c.photo %}<img class="photo" src="{{ k.c.photo.url }}" alt="">{% endif %}
+<div><h2 style="margin-bottom:4px"><a href="{% url 'portal_child' k.c.pk %}">{{ k.c.full_name }}</a></h2><span class="muted">{{ k.c.institution }} · {{ k.c.stream|default:"" }} · {{ k.c.admission_no }}</span></div></div>
+<table style="margin-top:10px">
+<tr><td>Today</td><td>{% if k.att %}{% if k.att.status == "A" %}<span class="badge bad">Absent</span>{% else %}<span class="badge good">{{ k.att.get_status_display }}</span>{% endif %}{% else %}<span class="muted">Not marked yet</span>{% endif %}</td></tr>
+{% if k.bus %}<tr><td>Bus</td><td>{{ k.bus.get_event_display }} at {{ k.bus.at|time:"H:i" }}</td></tr>{% endif %}
+<tr><td>Fee balance</td><td><strong>{{ CURRENCY }} {{ k.balance|floatformat:0|intcomma }}</strong> {% if k.balance > 0 %}<a class="btn small" href="{% url 'portal_pay' k.c.pk %}">Pay</a>{% endif %}</td></tr>
+{% if k.c.takes_lunch %}<tr><td>Lunch balance</td><td>{{ CURRENCY }} {{ k.lunch.balance|default:0|floatformat:0|intcomma }} <a class="btn small secondary" href="{% url 'portal_pay' k.c.pk %}?for=LUNCH">Top up</a></td></tr>{% endif %}
+{% if k.pocket %}<tr><td>Pocket money</td><td>{{ CURRENCY }} {{ k.pocket.balance|floatformat:0|intcomma }}</td></tr>{% endif %}
+</table></div>
+{% empty %}<div class="card muted">No children are linked to your account yet. Please contact the school office.</div>{% endfor %}</div>
+<div class="card"><h2>Messages from school</h2><table>{% for n in notes %}<tr><td class="muted" style="width:130px">{{ n.created|date:"d M H:i" }}</td><td>{{ n.body|default:n.title }}</td></tr>{% empty %}<tr><td class="muted">No messages.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card"><p class="muted">Choose a class to mark today's register ({{ today|date:"l j F" }}).</p>
+<table>{% for s in streams %}<tr><td>{{ s.grade.institution }}</td><td><strong>{{ s }}</strong></td><td><a class="btn small" data-precache href="{% url 'take_attendance' s.pk %}">Take attendance</a></td></tr>
+{% empty %}<tr><td class="muted">No classes are assigned to you.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid cols-2">
+<div class="card"><h2>My lessons today ({{ today|date:"l" }})</h2>
+<table><tr><th>Time</th><th>Class</th><th>Subject</th><th>Room</th></tr>
+{% for l in lessons %}<tr><td>{{ l.period.start|time:"H:i" }}–{{ l.period.end|time:"H:i" }}</td><td>{{ l.stream }}</td><td>{{ l.subject }}</td><td>{{ l.room }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No lessons on the timetable today.</td></tr>{% endfor %}
+{% for s in subs %}<tr><td>{{ s.slot.period.start|time:"H:i" }}</td><td>{{ s.slot.stream }}</td><td>{{ s.slot.subject }} <span class="badge warn">Covering for {{ s.absent_teacher }}</span></td><td>{{ s.slot.room }}</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>My classes</h2>
+{% for s in streams %}<p><strong>{{ s }}</strong> · <a href="{% url 'take_attendance' s.pk %}">Take attendance</a> · <a href="{% url 'report_comments' s.pk %}">Report comments</a></p>
+{% empty %}<p class="muted">You are not a class teacher.</p>{% endfor %}
+<p><a class="btn" href="{% url 'marks_pick' %}">Enter marks</a> <a class="btn secondary" href="/admin/academics/homework/add/">Set homework</a></p>
+</div></div>
+{% endblock %}

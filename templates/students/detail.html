@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small secondary" href="/admin/students/student/{{ s.pk }}/change/">Edit</a>
+{% if user.role == "PRINCIPAL" or user.role == "DIRECTOR" or user.is_superuser %}<a class="btn small secondary" href="{% url 'student_export' s.pk %}">Data export</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid cols-2">
+<div class="card">
+  <div style="display:flex;gap:16px">
+    {% if s.photo %}<img class="photo lg" src="{{ s.photo.url }}" alt="">{% else %}<div class="photo lg"></div>{% endif %}
+    <div>
+      <p><strong>{{ s.full_name }}</strong><br>Adm. {{ s.admission_no }} · UPI {{ s.upi|default:"—" }}</p>
+      <p>{{ s.institution }} · {{ s.stream|default:"no class" }}<br>{{ s.get_residence_display }} · {{ s.get_gender_display }}{% if s.date_of_birth %} · born {{ s.date_of_birth|date:"d M Y" }}{% endif %}</p>
+      <p>Status: <span class="badge">{{ s.get_status_display }}</span> {% if not s.data_consent %}<span class="badge warn">No data consent on file</span>{% endif %}</p>
+    </div>
+  </div>
+  {% if show_medical and s.medical_notes %}<p><strong>Medical notes:</strong> {{ s.medical_notes }}</p>{% endif %}
+  {% if bed %}<p>Bed: {{ bed.bed }}</p>{% endif %}
+  {% if transport %}<p>Bus: {{ transport.route }} · stop {{ transport.stop.name }} · {{ transport.get_service_display }}</p>{% endif %}
+  {% if balance is not None %}<p>Fee balance: <strong>{{ CURRENCY }} {{ balance|floatformat:0|intcomma }}</strong> · <a href="{% url 'statement' s.pk %}">Statement</a></p>{% endif %}
+</div>
+<div class="card"><h2>Guardians and emergency contacts</h2>
+<table>{% for g in guardians %}<tr><td>{{ g.name }}</td><td>{{ g.relationship }}</td><td>{{ g.phone }}</td><td>{% if g.receives_sms %}SMS{% endif %}</td></tr>{% endfor %}
+{% for c in contacts %}<tr><td>{{ c.name }}</td><td>{{ c.relationship }} (emergency)</td><td>{{ c.phone }}</td><td></td></tr>{% endfor %}</table>
+{% if pickups %}<h2 style="margin-top:12px">Authorised pickup</h2>{% for p in pickups %}<p>{% if p.photo %}<img class="photo" src="{{ p.photo.url }}" alt=""> {% endif %}{{ p.name }} ({{ p.relationship }}) {{ p.phone }}</p>{% endfor %}{% endif %}
+</div></div>
+{% if scholarships %}<div class="card"><h2>Scholarships</h2><table>{% for x in scholarships %}<tr><td>{{ x.type }}</td><td>{{ x.sponsor }}</td><td>{{ x.effective_percent }}%</td><td>{{ x.get_status_display }}</td><td>{{ x.review_reason }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if marks %}<div class="card"><h2>Recent marks</h2><table><tr><th>Exam</th><th>Subject</th><th class="num">Score</th><th>Level</th></tr>{% for m in marks %}<tr><td>{{ m.exam }}</td><td>{{ m.subject }}</td><td class="num">{{ m.score|default_if_none:"" }}</td><td>{{ m.level }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if attendance %}<div class="card"><h2>Recent attendance</h2><table>{% for a in attendance %}<tr><td>{{ a.date|date:"D d M" }}</td><td>{{ a.get_status_display }}{% if a.missed_bus %} <span class="badge warn">missed bus</span>{% endif %}</td><td>{{ a.note }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if discipline is not None %}<div class="card"><h2>Discipline (deputies and Principal only)</h2><table>{% for d in discipline %}<tr><td>{{ d.date }}</td><td>{{ d.category }}</td><td>{{ d.get_severity_display }}</td><td>{{ d.description }}</td><td>{{ d.action_taken }}</td></tr>{% empty %}<tr><td class="muted">No records.</td></tr>{% endfor %}</table></div>{% endif %}
+{% if sickbay %}<div class="card"><h2>Sick bay visits</h2><table>{% for v in sickbay %}<tr><td>{{ v.time_in|date:"d M Y H:i" }}</td><td>{{ v.complaint }}</td><td>{{ v.get_outcome_display }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

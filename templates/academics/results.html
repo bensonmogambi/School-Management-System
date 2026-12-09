@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small secondary" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="tabs no-print"><a href="?" class="{% if not stream_id %}active{% endif %}">Whole grade</a>{% for s in streams %}<a href="?stream={{ s.pk }}" class="{% if stream_id == s.pk|stringformat:'s' %}active{% endif %}">{{ s }}</a>{% endfor %}</div>
+<div class="card" style="overflow-x:auto"><h2>Ranking</h2>
+<table><tr><th class="num">Pos</th><th class="num">Stream pos</th><th>Student</th><th>Class</th>{% for subj in subjects %}<th class="num" title="{{ subj.name }}">{{ subj.code }}</th>{% endfor %}<th class="num">Mean %</th>{% if is_844 %}<th class="num">Points</th>{% endif %}<th>Grade</th></tr>
+{% for r in rows %}<tr><td class="num">{{ r.position|default:"—" }}</td><td class="num">{{ r.stream_position|default:"—" }}</td><td>{{ r.student.full_name }}</td><td>{{ r.student.stream }}</td>
+{% for subj in subjects %}<td class="num">{% for sid, m in r.marks.items %}{% if sid == subj.pk %}{% if m.percent is not None %}{{ m.percent|floatformat:0 }}{% else %}{{ m.level }}{% endif %}{% endif %}{% endfor %}</td>{% endfor %}
+<td class="num"><strong>{{ r.mean|floatformat:1 }}</strong></td>{% if is_844 %}<td class="num">{{ r.mean_points|floatformat:2 }}</td>{% endif %}<td>{{ r.grade.label }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No marks entered yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Subject analysis</h2>
+<table><tr><th class="num">Rank</th><th>Subject</th><th class="num">Entries</th><th class="num">Mean %</th><th>Grade</th>{% for l in analysis.labels %}<th class="num">{{ l }}</th>{% endfor %}<th>Top student</th></tr>
+{% for a in analysis.rows %}<tr><td class="num">{{ a.rank }}</td><td>{{ a.subject }}</td><td class="num">{{ a.entries }}</td><td class="num">{{ a.mean|floatformat:1 }}</td><td>{{ a.grade.label }}</td>{% for n in a.distribution %}<td class="num">{{ n|default:"" }}</td>{% endfor %}<td>{{ a.top.full_name }} ({{ a.top_score|floatformat:0 }})</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="form-row" method="get"><div><label>Search by name, admission no., UPI or parent phone</label><input name="q" value="{{ q }}" size="40" autofocus></div><div><button class="btn">Search</button></div></form>
+<div class="card"><table>
+<tr><th>Adm. no.</th><th>Name</th><th>Institution</th><th>Class</th><th>Status</th><th>Residence</th></tr>
+{% for s in students %}<tr><td>{{ s.admission_no }}</td><td><a href="{% url 'student_detail' s.pk %}">{{ s.full_name }}</a></td><td>{{ s.institution }}</td><td>{{ s.stream|default:"—" }}</td><td>{{ s.get_status_display }}</td><td>{{ s.get_residence_display }}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No students found.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

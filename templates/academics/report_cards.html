@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print all</button>{% endblock %}
+{% block content %}{% for r in cards %}{% include "academics/report_card_body.html" %}{% empty %}<div class="card muted">No students.</div>{% endfor %}{% endblock %}

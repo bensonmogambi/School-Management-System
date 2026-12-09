@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small secondary" href="/admin/finance/budget/add/">Add budget line</a>{% endblock %}
+{% block content %}
+<form method="get" class="form-row"><div><label>Year</label><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div></form>
+<div class="card"><table><tr><th>Department</th><th>Account</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Remaining</th><th>Used</th></tr>
+{% for r in rows %}<tr><td>{{ r.budget.department }}</td><td>{{ r.budget.account.name }}</td><td class="num">{{ r.budget.amount|floatformat:0|intcomma }}</td><td class="num">{{ r.actual|floatformat:0|intcomma }}</td><td class="num">{{ r.remaining|floatformat:0|intcomma }}</td>
+<td><div class="bar"><span style="width:{% if r.used_pct > 100 %}100{% else %}{{ r.used_pct|floatformat:0 }}{% endif %}%;{% if r.used_pct >= 100 %}background:var(--bad){% elif r.used_pct >= 90 %}background:var(--warn){% endif %}"></span></div>{{ r.used_pct|floatformat:0 }}%</td></tr>
+{% empty %}<tr><td class="muted">No budgets for this year.</td></tr>{% endfor %}</table>
+<p class="muted">Spending counts toward a budget when the bill, voucher or expense names its department.</p></div>
+{% endblock %}

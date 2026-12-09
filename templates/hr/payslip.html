@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px"><h2>{{ SCHOOL_NAME }}: payslip {{ p.run.month }}/{{ p.run.year }}</h2>
+<p>{{ p.staff.full_name }} · {{ p.staff.staff_no }} · {{ p.staff.get_job_title_display }}<br><span class="muted">KRA PIN {{ p.staff.kra_pin|default:"—" }} · NSSF {{ p.staff.nssf_no|default:"—" }} · SHIF {{ p.staff.shif_no|default:"—" }}</span></p>
+<table><tr><th colspan="2">Earnings</th></tr><tr><td>Basic pay</td><td class="num">{{ p.basic|floatformat:2|intcomma }}</td></tr>
+{% for l in p.lines %}{% if l.kind == "earning" %}<tr><td>{{ l.name }}{% if not l.taxable %} (non-taxable){% endif %}</td><td class="num">{{ l.amount }}</td></tr>{% endif %}{% endfor %}
+<tr class="total"><td>Gross pay</td><td class="num">{{ p.gross|floatformat:2|intcomma }}</td></tr>
+<tr><th colspan="2" style="padding-top:14px">Deductions</th></tr>
+<tr><td>NSSF</td><td class="num">{{ p.nssf|floatformat:2|intcomma }}</td></tr><tr><td>SHIF</td><td class="num">{{ p.shif|floatformat:2|intcomma }}</td></tr>
+<tr><td>Affordable Housing Levy</td><td class="num">{{ p.housing_levy|floatformat:2|intcomma }}</td></tr>
+<tr><td>PAYE (tax {{ p.paye_before_relief|floatformat:2|intcomma }} less relief {{ p.personal_relief|floatformat:2|intcomma }})<br><span class="muted">Taxable pay {{ p.taxable_pay|floatformat:2|intcomma }}</span></td><td class="num">{{ p.paye|floatformat:2|intcomma }}</td></tr>
+{% for l in p.lines %}{% if l.kind == "deduction" %}<tr><td>{{ l.name }}</td><td class="num">{{ l.amount }}</td></tr>{% endif %}{% endfor %}
+<tr class="total"><td>Net pay</td><td class="num">{{ CURRENCY }} {{ p.net|floatformat:2|intcomma }}</td></tr></table>
+<p class="muted">Paid to {{ p.staff.bank_name|default:"—" }} {{ p.staff.bank_account }}</p></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small" href="{% url 'payment_new' %}">Record a payment</a>{% endblock %}
+{% block content %}
+{% if unmatched %}<ul class="messages"><li class="error"><a href="/admin/fees/mpesatransaction/?payment__isempty=1&lunch_topup__isempty=1">{{ unmatched }} M-Pesa payment(s) could not be matched to an admission number. Assign them to students.</a></li></ul>{% endif %}
+<div class="card"><h2>{{ term|default:"No current term set" }}</h2>
+<table><tr><th>Institution</th><th class="num">Billed</th><th class="num">Scholarship waivers</th><th class="num">Net billed</th><th class="num">Collected</th><th>Collection</th></tr>
+{% for r in rows %}<tr><td>{{ r.inst }}</td><td class="num">{{ r.billed|floatformat:0|intcomma }}</td><td class="num">{{ r.waived|floatformat:0|intcomma }}</td><td class="num">{{ r.net|floatformat:0|intcomma }}</td><td class="num">{{ r.collected|floatformat:0|intcomma }}</td>
+<td>{% if r.rate is not None %}<div class="bar"><span style="width:{{ r.rate|floatformat:0 }}%"></span></div>{{ r.rate|floatformat:0 }}%{% else %}—{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Recent payments</h2><table><tr><th>Receipt</th><th>Date</th><th>Student</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr>
+{% for p in recent %}<tr><td><a href="{% url 'receipt' p.pk %}">{{ p.receipt_no }}</a></td><td>{{ p.date|date:"d M" }}</td><td><a href="{% url 'statement' p.student_id %}">{{ p.student.full_name }}</a></td><td>{{ p.get_method_display }}</td><td>{{ p.reference }}</td><td class="num">{{ p.amount|floatformat:0|intcomma }}</td></tr>
+{% empty %}<tr><td class="muted">No payments yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

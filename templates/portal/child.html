@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load humanize %}
+{% block actions %}<a class="btn small" href="{% url 'portal_pay' c.pk %}">Pay fees</a>{% endblock %}
+{% block content %}
+<div class="grid cols-3">
+<div class="stat"><div class="label">Fee balance</div><div class="value">{{ balance|floatformat:0|intcomma }}</div><div class="sub"><a href="{% url 'statement' c.pk %}">Statement</a></div></div>
+<div class="stat"><div class="label">Attendance (30 days)</div><div class="value">{{ present }} / {{ attendance.count }}</div><div class="sub">days present</div></div>
+<div class="stat"><div class="label">{% if pocket %}Pocket money{% else %}Class{% endif %}</div><div class="value">{% if pocket %}{{ pocket.balance|floatformat:0|intcomma }}{% else %}{{ c.stream|default:"—" }}{% endif %}</div></div></div>
+<div class="grid cols-2" style="margin-top:16px">
+<div class="card"><h2>Report cards</h2>{% for t in terms %}<p><a href="{% url 'portal_report' c.pk t.pk %}">{{ t }}</a></p>{% empty %}<p class="muted">No results published yet.</p>{% endfor %}
+<h2 style="margin-top:16px">Homework due</h2>{% for h in homework %}<p><strong>{{ h.subject }}</strong>: {{ h.title }} <span class="muted">due {{ h.due_on|date:"D d M" }}</span></p>{% empty %}<p class="muted">Nothing due.</p>{% endfor %}</div>
+<div class="card"><h2>Transport</h2>{% if transport %}<p>{{ transport.route }} · stop {{ transport.stop.name }} ({{ transport.get_service_display }})</p>
+{% for b in bus_today %}<p>{{ b.get_event_display }} at {{ b.at|time:"H:i" }}{% if b.released_to %} to {{ b.released_to.name }}{% endif %}</p>{% empty %}<p class="muted">No bus activity today.</p>{% endfor %}{% else %}<p class="muted">Not on a school bus.</p>{% endif %}
+<h2 style="margin-top:16px">Recent payments</h2><table>{% for p in payments %}<tr><td>{{ p.date|date:"d M Y" }}</td><td>{{ p.reference }}</td><td class="num">{{ p.amount|floatformat:0|intcomma }}</td><td><a href="{% url 'receipt' p.pk %}">Receipt</a></td></tr>{% empty %}<tr><td class="muted">None.</td></tr>{% endfor %}</table></div></div>
+{% if c.takes_lunch %}<div class="card"><h2>Lunch account: {{ CURRENCY }} {{ lunch.balance|default:0|floatformat:0|intcomma }}</h2>
+<p><a class="btn small" href="{% url 'portal_pay' c.pk %}?for=LUNCH">Top up lunch</a></p>
+<table>{% for t in lunch_history %}<tr><td>{{ t.date|date:"D d M" }}</td><td>{{ t.get_kind_display }}</td><td class="num">{{ t.amount|floatformat:0|intcomma }}</td></tr>{% empty %}<tr><td class="muted">No lunch activity yet.</td></tr>{% endfor %}</table></div>{% endif %}
+<div class="card"><h2>Attendance, last 30 days</h2><table>{% for a in attendance %}<tr><td>{{ a.date|date:"D d M" }}</td><td>{{ a.get_status_display }}{% if a.missed_bus %} <span class="badge warn">missed bus</span>{% endif %}</td><td>{{ a.note }}</td></tr>{% empty %}<tr><td class="muted">No records.</td></tr>{% endfor %}</table></div>
+{% endblock %}

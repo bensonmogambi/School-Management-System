@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="muted">{{ trip.date|date:"l j F" }} · started {{ trip.started_at|time:"H:i" }}{% if trip.ended_at %} · ended {{ trip.ended_at|time:"H:i" }}{% endif %}. Parents get an SMS at each boarding and drop-off.</p>
+<div class="card"><table><tr><th>Stop</th><th>Student</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.st.stop.name }}<br><span class="muted">{% if trip.run == "AM" %}{{ r.st.stop.morning_time|time:"H:i" }}{% else %}{{ r.st.stop.evening_time|time:"H:i" }}{% endif %}</span></td>
+<td><strong>{{ r.s.full_name }}</strong> {% if r.kg %}<span class="badge warn">KG: release only to authorised adult</span>{% endif %}<br><span class="muted">{{ r.s.stream|default:"" }}</span></td>
+<td>{% for e in r.events %}<span class="badge {% if e == 'HELD' or e == 'NO_SHOW' %}bad{% else %}good{% endif %}">{{ e|title }}</span> {% endfor %}</td>
+<td>{% if not trip.ended_at %}
+{% if "BOARDED" not in r.events %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="student" value="{{ r.s.pk }}"><button class="btn small good" name="action" value="BOARDED">Boarded</button></form>{% endif %}
+{% if "BOARDED" in r.events and "DROPPED" not in r.events %}
+  {% if r.kg and trip.run == "PM" %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="student" value="{{ r.s.pk }}">
+  {% for p in r.pickups %}<label style="display:flex;gap:8px;align-items:center;color:inherit;margin:4px 0"><input type="radio" name="pickup" value="{{ p.pk }}" required>{% if p.photo %}<img class="photo" src="{{ p.photo.url }}" alt="">{% endif %} {{ p.name }} ({{ p.relationship }})</label>{% empty %}<p class="muted">No authorised pickup on file.</p>{% endfor %}
+  {% if r.pickups %}<button class="btn small" name="action" value="DROPPED">Release to selected adult</button>{% endif %}</form>
+  <form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="student" value="{{ r.s.pk }}"><button class="btn small danger" name="action" value="HELD">No authorised adult: hold child</button></form>
+  {% else %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="student" value="{{ r.s.pk }}"><button class="btn small" name="action" value="DROPPED">Dropped off</button></form>{% endif %}
+{% endif %}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No students on this run.</td></tr>{% endfor %}</table></div>
+{% if not trip.ended_at %}<form method="post" class="form-row" onsubmit="return confirm('End this trip?{% if trip.run == "AM" %} Students not marked as boarded will be flagged as missing the bus.{% endif %}')">{% csrf_token %}
+<div><label>Odometer at end (km)</label><input name="odometer" inputmode="numeric" size="8"></div><div><button class="btn danger" name="action" value="end">End trip</button></div></form>{% endif %}
+{% endblock %}

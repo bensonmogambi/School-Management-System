@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}<form method="post">{% csrf_token %}
+<div class="form-row"><div><label>Next term opens</label><input type="date" name="next_term_opens" value="{{ rows.0.c.next_term_opens|date:'Y-m-d' }}"></div></div>
+<div class="card"><table><tr><th>Student</th><th class="num">Term mean</th><th>Class teacher's comment</th><th>Conduct</th>{% if is_head %}<th>Principal's comment</th>{% endif %}</tr>
+{% for r in rows %}<tr><td>{{ r.s.full_name }}</td><td class="num">{{ r.mean|floatformat:1 }}</td>
+<td><textarea name="ct_{{ r.s.pk }}" rows="2" cols="40">{{ r.c.class_teacher_comment|default:'' }}</textarea></td>
+<td><input name="conduct_{{ r.s.pk }}" value="{{ r.c.conduct|default:'' }}" size="12"></td>
+{% if is_head %}<td><textarea name="pc_{{ r.s.pk }}" rows="2" cols="30">{{ r.c.principal_comment|default:'' }}</textarea></td>{% endif %}</tr>{% endfor %}
+</table></div><button class="btn">Save comments</button></form>{% endblock %}

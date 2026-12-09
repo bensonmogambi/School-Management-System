@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid cols-2">
+<div class="card"><h2>Sign a visitor in</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="visitor_in">
+<div class="form-row"><div><label>Name</label><input name="name" required></div><div><label>ID / passport</label><input name="id_number" required></div></div>
+<div class="form-row"><div><label>Phone</label><input name="phone"></div><div><label>Vehicle reg.</label><input name="vehicle_reg" size="10"></div><div><label>Badge no.</label><input name="badge_no" size="5"></div></div>
+<div class="form-row"><div><label>Purpose</label><input name="purpose" required></div><div><label>Visiting (person / office)</label><input name="host" required></div></div>
+<button class="btn">Sign in</button></form></div>
+<div class="card"><h2>On site now ({{ on_site|length }}) · {{ today_count }} today</h2><table>
+{% for v in on_site %}<tr><td><strong>{{ v.name }}</strong><br><span class="muted">{{ v.purpose }} → {{ v.host }}</span></td><td>{{ v.time_in|time:"H:i" }}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="visitor_out"><input type="hidden" name="visitor" value="{{ v.pk }}"><button class="btn small secondary">Sign out</button></form></td></tr>
+{% empty %}<tr><td class="muted">No visitors on site.</td></tr>{% endfor %}</table><p><a href="/admin/gate/visitor/">Full visitor log</a></p></div></div>
+<div class="card"><h2>Gate passes</h2>
+<form method="get" class="form-row"><div><label>Pass number, admission no. or name</label><input name="q" value="{{ q }}"></div><div><button class="btn small">Find</button></div></form>
+<table><tr><th>No.</th><th>Person</th><th>Reason</th><th>Valid</th><th>Status</th><th></th></tr>
+{% for p in passes %}<tr><td>{{ p.pk }}</td><td>{% if p.student %}{% if p.student.photo %}<img class="photo" style="width:40px;height:40px" src="{{ p.student.photo.url }}" alt=""> {% endif %}{{ p.student.full_name }}{% else %}{{ p.staff }}{% endif %}</td><td>{{ p.reason }}</td>
+<td>{{ p.valid_from|date:"d M H:i" }} – {{ p.valid_until|date:"d M H:i" }}</td><td>{% if p.is_valid_now %}<span class="badge good">Valid</span>{% elif p.valid_until < now %}<span class="badge bad">Expired</span>{% else %}<span class="badge warn">Not yet valid</span>{% endif %} {{ p.get_status_display }}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="pass" value="{{ p.pk }}">{% if p.status == "ISSUED" %}<button class="btn small" name="action" value="pass_out">Let out</button>{% else %}<button class="btn small good" name="action" value="pass_in">Back in</button>{% endif %}</form></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No open gate passes.</td></tr>{% endfor %}</table></div>
+{% endblock %}

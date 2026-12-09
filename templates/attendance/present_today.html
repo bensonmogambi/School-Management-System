@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block actions %}<form method="get" style="display:inline"><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" onchange="this.form.submit()"></form>{% endblock %}
+{% block content %}
+{% for inst in data %}
+<div class="card"><h2>{{ inst.institution }}: {{ inst.present }} present of {{ inst.enrolled }}{% if inst.rate is not None %} ({{ inst.rate }}% of those marked){% endif %}</h2>
+<table><tr><th>Class</th><th class="num">Enrolled</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Not marked</th><th></th></tr>
+{% for s in inst.streams %}<tr><td>{{ s.name }}</td><td class="num">{{ s.enrolled }}</td><td class="num">{{ s.present }}</td><td class="num">{{ s.absent }}</td>
+<td class="num">{% if s.unmarked %}<span class="badge warn">{{ s.unmarked }}</span>{% else %}0{% endif %}</td>
+<td>{% if s.stream_id %}<a href="{% url 'take_attendance' s.stream_id %}?date={{ date|date:'Y-m-d' }}">Open register</a>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endfor %}
+<div class="card"><h2>Absent students</h2><table>
+{% for a in absent %}<tr><td><a href="{% url 'student_detail' a.student_id %}">{{ a.student.full_name }}</a></td><td>{{ a.stream }}</td><td>{{ a.note }}{% if a.missed_bus %} <span class="badge warn">missed bus</span>{% endif %}</td><td>{% if a.sms_sent %}<span class="badge good">Parent notified</span>{% endif %}</td></tr>
+{% empty %}<tr><td class="muted">No absences recorded.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card"><p><strong>{{ trip.destination }}</strong> · departs {{ trip.depart_at|date:"D j M H:i" }} · returns {{ trip.return_at|date:"D j M H:i" }}<br>
+Teacher in charge: {{ trip.teacher_in_charge }} · Vehicles: {{ trip.vehicles.all|join:", "|default:"—" }} · Staff: {{ trip.staff.all|join:", "|default:"—" }}</p>
+<table><tr><th>#</th><th>Student</th><th>Class</th><th>Emergency phone</th><th>Consent</th><th>Paid</th><th>Out</th><th>Back</th></tr>
+{% for p in passengers %}<tr><td>{{ forloop.counter }}</td><td>{{ p.student.full_name }}</td><td>{{ p.student.stream|default:"" }}</td><td>{{ p.student.primary_phone }}</td><td>{% if p.consent_received %}✓{% else %}<span class="badge bad">No</span>{% endif %}</td><td>{% if p.paid %}✓{% endif %}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="passenger" value="{{ p.pk }}"><button class="btn small {% if p.boarded_out %}good{% else %}secondary{% endif %}" name="field" value="boarded_out">{% if p.boarded_out %}✓{% else %}Tick{% endif %}</button></form></td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="passenger" value="{{ p.pk }}"><button class="btn small {% if p.boarded_back %}good{% else %}secondary{% endif %}" name="field" value="boarded_back">{% if p.boarded_back %}✓{% else %}Tick{% endif %}</button></form></td></tr>{% endfor %}</table>
+<p>{{ passengers|length }} students.</p></div>
+{% endblock %}

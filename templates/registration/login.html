@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public %}
+<div class="login-box card">
+  <h2>{{ SCHOOL_NAME }}</h2>
+  <p class="muted">Sign in to continue.</p>
+  {% if form.errors %}<ul class="messages"><li class="error">Your username and password didn't match. Please try again.</li></ul>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div style="margin-bottom:10px"><label>Username</label><input name="username" autofocus required style="width:100%"></div>
+    <div style="margin-bottom:14px"><label>Password</label><input type="password" name="password" required style="width:100%"></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit" style="width:100%">Sign in</button>
+  </form>
+</div>
+{% endblock %}

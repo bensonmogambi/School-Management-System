@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<form method="get" class="form-row no-print"><div><label>As of</label><input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></div><div><button class="btn small">Update</button> <button type="button" class="btn small secondary" onclick="window.print()">Print</button></div></form>
+<div class="card"><h2>Trial balance as of {{ end|date:"j F Y" }} {% if tb.balanced %}<span class="badge good">Balanced</span>{% else %}<span class="badge bad">Out of balance</span>{% endif %}</h2>
+<table><tr><th>Code</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr>
+{% for r in tb.rows %}<tr><td>{{ r.account.code }}</td><td>{{ r.account.name }}</td><td class="num">{% if r.debit %}{{ r.debit|floatformat:2|intcomma }}{% endif %}</td><td class="num">{% if r.credit %}{{ r.credit|floatformat:2|intcomma }}{% endif %}</td></tr>{% endfor %}
+<tr class="total"><td colspan="2">Total</td><td class="num">{{ tb.total_debit|floatformat:2|intcomma }}</td><td class="num">{{ tb.total_credit|floatformat:2|intcomma }}</td></tr></table></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<p class="muted">{{ today|date:"l j F Y" }}{% if term %} · {{ term }}{% endif %}</p>
+<div class="grid cols-4">
+  <div class="stat"><div class="label">Students</div><div class="value">{{ totals.students|intcomma }}</div><div class="sub">{{ totals.boarders }} boarders</div></div>
+  <div class="stat"><div class="label">Present today</div><div class="value">{{ totals.present|intcomma }}</div><div class="sub">{{ totals.absent }} absent · {{ totals.unmarked }} not yet marked</div></div>
+  <div class="stat"><div class="label">Fees collected this term</div><div class="value">{{ collected|floatformat:0|intcomma }}</div><div class="sub">{% if collection_rate is not None %}{{ collection_rate|floatformat:0 }}% of {{ billed|floatformat:0|intcomma }} billed{% else %}No invoices this term{% endif %}</div></div>
+  <div class="stat"><div class="label">Staff in today</div><div class="value">{{ totals.staff_in }}</div><div class="sub">of {{ totals.staff_total }} active staff</div></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>By institution</h2>
+  <table>
+    <tr><th>Institution</th><th class="num">Students</th><th class="num">Day</th><th class="num">Boarders</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Not marked</th><th class="num">Attendance</th><th class="num">Billed ({{ CURRENCY }})</th><th class="num">Collected</th><th>Collection</th><th class="num">Staff in</th></tr>
+    {% for c in cards %}
+    <tr><td><a href="{% url 'present_today' %}?institution={{ c.institution.pk }}">{{ c.institution }}</a></td>
+      <td class="num">{{ c.students }}</td><td class="num">{{ c.day }}</td><td class="num">{{ c.boarders }}</td>
+      <td class="num">{{ c.present }}</td><td class="num">{{ c.absent }}</td><td class="num">{{ c.unmarked }}</td>
+      <td class="num">{% if c.attendance_rate is not None %}{{ c.attendance_rate }}%{% else %}—{% endif %}</td>
+      <td class="num">{{ c.billed|floatformat:0|intcomma }}</td><td class="num">{{ c.collected|floatformat:0|intcomma }}</td>
+      <td>{% if c.collection_rate is not None %}<div class="bar"><span style="width:{{ c.collection_rate|floatformat:0 }}%"></span></div>{{ c.collection_rate|floatformat:0 }}%{% else %}—{% endif %}</td>
+      <td class="num">{{ c.staff_in }}/{{ c.staff_total }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <h2>Needs attention</h2>
+  {% for level, text, link in alerts %}<p><span class="badge {{ level }}">{{ level|upper }}</span> <a href="{{ link }}">{{ text }}</a></p>{% empty %}<p class="muted">Nothing needs attention right now.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" class="form-row"><div><label>Child's name or admission no.</label><input name="q" value="{{ q }}" autofocus></div><div><button class="btn">Find</button></div></form>
+{% for s in students %}<div class="card"><div style="display:flex;gap:16px;align-items:center">{% if s.photo %}<img class="photo" src="{{ s.photo.url }}" alt="">{% endif %}<h2 style="margin:0">{{ s.full_name }} · {{ s.stream|default:"" }}</h2></div>
+<p class="muted">Compare the adult's face and ID with the photos below. Release the child only to a person shown here.</p>
+<div class="grid cols-3">{% for p in s.authorized_pickups.all %}{% if p.active %}<div class="stat" style="text-align:center">
+{% if p.photo %}<img class="photo lg" src="{{ p.photo.url }}" alt="">{% endif %}<p><strong>{{ p.name }}</strong><br>{{ p.relationship }} · ID {{ p.id_number }}<br>{{ p.phone }}</p>
+<form method="post" onsubmit="return confirm('Release {{ s.first_name }} to {{ p.name }}?')">{% csrf_token %}<input type="hidden" name="student" value="{{ s.pk }}"><input type="hidden" name="pickup" value="{{ p.pk }}"><button class="btn good">Release to {{ p.name }}</button></form></div>{% endif %}
+{% empty %}<p class="muted">No authorised pickup persons on file. Do not release; call the parent.</p>{% endfor %}</div></div>
+{% empty %}{% if q %}<p class="muted">No kindergarten child found.</p>{% endif %}{% endfor %}
+<div class="card"><h2>Released today</h2><table>{% for r in recent %}<tr><td>{{ r.released_at|time:"H:i" }}</td><td>{{ r.student.full_name }}</td><td>{{ r.pickup.name }} ({{ r.pickup.relationship }})</td><td>{{ r.get_place_display }}</td></tr>{% empty %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

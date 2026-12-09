@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+{% include "finance/_period.html" %}
+<div class="card" style="max-width:720px"><h2>Income statement, {{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}</h2>
+<table><tr><th colspan="2">Income</th></tr>
+{% for r in r.income %}<tr><td>{{ r.account.name }}</td><td class="num">{{ r.amount|floatformat:2|intcomma }}</td></tr>{% endfor %}
+<tr class="total"><td>Total income</td><td class="num">{{ r.total_income|floatformat:2|intcomma }}</td></tr>
+<tr><th colspan="2" style="padding-top:18px">Expenses</th></tr>
+{% for x in r.expense %}<tr><td>{{ x.account.name }}</td><td class="num">{{ x.amount|floatformat:2|intcomma }}</td></tr>{% endfor %}
+<tr class="total"><td>Total expenses</td><td class="num">{{ r.total_expense|floatformat:2|intcomma }}</td></tr>
+<tr class="total"><td>{% if r.surplus >= 0 %}Surplus{% else %}Deficit{% endif %}</td><td class="num">{{ r.surplus|floatformat:2|intcomma }}</td></tr></table>
+<p class="muted">Fee income is recognised when invoices are issued. Scholarships appear as an expense, so gross fee income stays visible.</p></div>
+{% endblock %}

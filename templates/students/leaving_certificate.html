@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:auto;text-align:center;padding:40px">
+<h2 style="font-size:22px">{{ SCHOOL_NAME }}</h2><p>{{ s.institution }}</p>
+<h2 style="font-size:20px;margin-top:24px">SCHOOL LEAVING CERTIFICATE</h2><p class="muted">Serial No. {{ c.serial_no }}</p>
+<div style="text-align:left;line-height:2;margin-top:24px">
+<p>This is to certify that <strong>{{ s.full_name }}</strong>, Admission No. <strong>{{ s.admission_no }}</strong>{% if s.upi %}, UPI {{ s.upi }}{% endif %},
+{% if s.date_of_birth %}born on {{ s.date_of_birth|date:"j F Y" }}, {% endif %}was admitted on {{ s.admitted_on|date:"j F Y" }}
+and left on {{ c.issued_on|date:"j F Y" }}{% if s.stream %} from {{ s.stream.grade }}{% endif %}.</p>
+<p>Reason for leaving: {{ c.reason }}</p><p>Conduct: {{ c.conduct }}</p>{% if c.remarks %}<p>Remarks: {{ c.remarks }}</p>{% endif %}
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:60px"><div>____________________<br>Principal</div><div>____________________<br>Date / School stamp</div></div>
+</div>
+{% endblock %}

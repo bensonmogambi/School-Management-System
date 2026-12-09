@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block content %}<div class="card"><table>{% for p in slips %}<tr><td>{{ p.run }}</td><td class="num">{{ p.net|floatformat:2 }}</td><td><a href="{% url 'payslip' p.pk %}">View</a></td></tr>{% empty %}<tr><td class="muted">No payslips.</td></tr>{% endfor %}</table></div>{% endblock %}

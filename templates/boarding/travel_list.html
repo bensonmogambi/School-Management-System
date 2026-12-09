@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}<div class="card"><p>{{ tl.institution }} · {{ tl.date|date:"l j F Y" }} · {{ entries|length }} students</p>
+<table><tr><th>Student</th><th>Class</th><th>Travel</th><th>Route / destination</th><th>Escort</th><th class="no-print"></th></tr>
+{% for e in entries %}<tr><td>{{ e.student.full_name }}</td><td>{{ e.student.stream|default:"" }}</td><td>{{ e.get_mode_display }}</td><td>{{ e.bus_route|default:"" }} {{ e.destination }}</td><td></td>
+<td class="no-print">{% if e.checked %}<span class="badge good">✓ {{ e.checked_at|time:"H:i" }}</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="entry" value="{{ e.pk }}"><button class="btn small">Tick off</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

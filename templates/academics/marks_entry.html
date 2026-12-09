@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="muted">{{ exam }} · out of {{ exam.out_of }}{% if exam.locked %} · <span class="badge bad">Locked</span>{% endif %}{% if cbc_levels %} · Enter a score, or pick a rubric level directly.{% endif %}</p>
+<form method="post" data-offline-kind="marks" data-exam="{{ exam.pk }}" data-subject="{{ subject.pk }}">{% csrf_token %}
+<div class="card"><table>
+<tr><th>Student</th><th>Score / {{ exam.out_of }}</th>{% if cbc_levels %}<th>Level</th>{% endif %}<th>Grade</th><th>Comment</th></tr>
+{% for r in rows %}<tr><td>{{ r.s.full_name }} <span class="muted">{{ r.s.admission_no }}</span></td>
+<td><input name="score_{{ r.s.pk }}" value="{{ r.m.score|default_if_none:'' }}" inputmode="decimal" size="6" {% if exam.locked %}disabled{% endif %}></td>
+{% if cbc_levels %}<td><select name="level_{{ r.s.pk }}" {% if exam.locked %}disabled{% endif %}><option value=""></option>{% for l in levels %}<option {% if r.m.level == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>{% endif %}
+<td>{% if r.band %}<span class="badge">{{ r.band.label }}</span>{% elif r.m.level %}<span class="badge">{{ r.m.level }}</span>{% endif %}</td>
+<td><input name="comment_{{ r.s.pk }}" value="{{ r.m.comment|default:'' }}" size="30" {% if exam.locked %}disabled{% endif %}></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No students take this subject in this class.</td></tr>{% endfor %}
+</table></div>
+{% if not exam.locked %}<p><button class="btn">Save marks</button> <span class="pending-sync" data-pending></span></p>{% endif %}
+</form>
+{% endblock %}

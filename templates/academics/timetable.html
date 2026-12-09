@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block actions %}<button class="btn small secondary" onclick="window.print()">Print</button>{% endblock %}
+{% block content %}
+<form method="get" class="form-row no-print">
+<div><label>Class</label><select name="stream" onchange="this.form.teacher.value='';this.form.submit()"><option value="">—</option>{% for s in streams %}<option value="{{ s.pk }}" {% if s == stream %}selected{% endif %}>{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
+<div><label>Teacher</label><select name="teacher" onchange="this.form.stream.value='';this.form.submit()"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}" {% if t == teacher %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div></form>
+<div class="card"><h2>{% if stream %}{{ stream }}{% elif teacher %}{{ teacher }}{% endif %} · {{ term }}</h2>
+<table><tr><th>Period</th>{% for d, name in days %}<th>{{ name }}</th>{% endfor %}</tr>
+{% for row in table %}<tr><td><strong>{{ row.period.label|default:row.period.number }}</strong><br><span class="muted">{{ row.period.start|time:"H:i" }}–{{ row.period.end|time:"H:i" }}</span></td>
+{% for c in row.cells %}<td>{% if row.period.is_break %}<span class="muted">Break</span>{% elif c %}<strong>{{ c.subject }}</strong><br><span class="muted">{% if stream %}{{ c.teacher }}{% else %}{{ c.stream }}{% endif %}{% if c.room %} · {{ c.room }}{% endif %}</span>{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td class="muted">Choose a class or teacher. Lessons are entered under <a href="/admin/academics/timetableslot/">Timetable slots</a>; periods under <a href="/admin/academics/period/">Periods</a>.</td></tr>{% endfor %}</table></div>
+{% endblock %}

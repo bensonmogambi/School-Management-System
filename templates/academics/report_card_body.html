@@ -1,0 +1,16 @@
+{% load humanize %}
+<div class="card page-break">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><h2 style="font-size:18px;margin-bottom:2px">{{ SCHOOL_NAME }}</h2><div class="muted">{{ r.student.institution }} · {{ r.term }} report{% if r.is_cbc %} (CBC){% else %} (8-4-4){% endif %}</div></div>
+{% if r.student.photo %}<img class="photo" src="{{ r.student.photo.url }}" alt="">{% endif %}</div>
+<p><strong>{{ r.student.full_name }}</strong> · Adm. {{ r.student.admission_no }}{% if r.student.upi %} · UPI {{ r.student.upi }}{% endif %} · {{ r.student.stream }}</p>
+<table><tr><th>Subject</th>{% for e in r.exams %}<th class="num">{{ e.name }}</th>{% endfor %}<th class="num">Term %</th><th>{% if r.is_cbc %}Level{% else %}Grade{% endif %}</th><th>Remarks</th></tr>
+{% for l in r.lines %}<tr><td>{{ l.subject }}</td>{% for m in l.per_exam %}<td class="num">{% if m %}{% if m.score is not None %}{{ m.score|floatformat:0 }}{% else %}{{ m.level }}{% endif %}{% endif %}</td>{% endfor %}
+<td class="num">{{ l.percent|floatformat:0 }}</td><td>{{ l.level }}{% if l.band.description %} <span class="muted">{{ l.band.description }}</span>{% endif %}</td><td>{{ l.comment }}</td></tr>{% endfor %}
+<tr class="total"><td>Average</td>{% for e in r.exams %}<td></td>{% endfor %}<td class="num">{{ r.mean|floatformat:1 }}</td><td>{{ r.grade.label }}</td><td></td></tr></table>
+<p>{% if r.stream_position %}Position in class: <strong>{{ r.stream_position }}</strong> of {{ r.stream_out_of }} · {% endif %}{% if r.position %}Position in grade: <strong>{{ r.position }}</strong> of {{ r.out_of }} · {% endif %}
+Attendance: {{ r.attendance.present }} of {{ r.attendance.days }} days{% if r.comment.conduct %} · Conduct: {{ r.comment.conduct }}{% endif %}</p>
+<p><strong>Class teacher:</strong> {{ r.comment.class_teacher_comment|default:"—" }}</p>
+<p><strong>Principal:</strong> {{ r.comment.principal_comment|default:"—" }}</p>
+<p class="muted">Fee balance: {{ CURRENCY }} {{ r.fee_balance|floatformat:0|intcomma }}{% if r.comment.next_term_opens %} · Next term opens {{ r.comment.next_term_opens|date:"j F Y" }}{% endif %}</p>
+</div>

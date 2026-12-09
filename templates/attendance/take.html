@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" data-offline-kind="attendance" data-stream="{{ stream.pk }}">{% csrf_token %}
+<div class="form-row"><div><label>Date</label><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}"></div>
+<div><button type="button" class="btn secondary small" onclick="document.querySelectorAll('input[value=P]').forEach(i=>i.checked=true)">Mark all present</button></div>
+{% if already %}<div><span class="badge">Already marked: you are editing</span></div>{% endif %}</div>
+<div class="card"><table>
+<tr><th>Student</th><th>Status</th><th>Note</th></tr>
+{% for r in rows %}<tr><td>{{ r.s.full_name }} <span class="muted">{{ r.s.admission_no }}</span>{% if r.missed_bus %} <span class="badge warn">missed bus</span>{% endif %}</td>
+<td><span class="att-toggle">{% for code, label in statuses %}<label title="{{ label }}"><input type="radio" name="s_{{ r.s.pk }}" value="{{ code }}" {% if r.status == code %}checked{% endif %}><span class="{{ code }}">{{ code }}</span></label>{% endfor %}</span></td>
+<td><input name="n_{{ r.s.pk }}" value="{{ r.note }}" placeholder="optional"></td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No active students in this class.</td></tr>{% endfor %}
+</table></div>
+<p><button class="btn" type="submit">Save attendance</button> <span class="pending-sync" data-pending></span></p>
+<p class="muted">P present · A absent (parents get an SMS) · L late · E excused</p>
+</form>
+{% endblock %}

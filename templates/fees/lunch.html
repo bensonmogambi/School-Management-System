@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+<form method="get" class="form-row"><div><label>Class</label><select name="stream" onchange="this.form.submit()"><option value="">Choose…</option>{% for s in streams %}<option value="{{ s.pk }}" {% if s == stream %}selected{% endif %}>{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
+<div><label>Date</label><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" onchange="this.form.submit()"></div></form>
+<div class="grid cols-3"><div class="stat"><div class="label">Lunches served</div><div class="value">{{ summary.meals }}</div><div class="sub">{{ date|date:"D j M" }}</div></div>
+<div class="stat"><div class="label">Lunch sales</div><div class="value">{{ summary.sales|floatformat:0|intcomma }}</div></div>
+<div class="stat"><div class="label">Top-ups received</div><div class="value">{{ summary.topups|floatformat:0|intcomma }}</div></div></div>
+{% if stream %}<div class="card" style="margin-top:16px"><h2>{{ stream }}{% if price %} · KES {{ price|floatformat:0 }} a day{% endif %}</h2>
+{% if not price %}<p class="badge bad">No lunch price set for {{ stream.grade.institution }}. Add one under <a href="/admin/fees/lunchprice/">Lunch prices</a>.</p>{% else %}
+<form method="post" style="margin-bottom:10px">{% csrf_token %}<input type="hidden" name="stream" value="{{ stream.pk }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><button class="btn" name="action" value="charge_all">Charge lunch for everyone marked present</button></form>{% endif %}
+<table><tr><th>Student</th><th>Register</th><th class="num">Balance</th><th>Lunch</th><th>Cash paid today</th></tr>
+{% for r in rows %}<tr><td>{{ r.s.full_name }} <span class="muted">{{ r.s.admission_no }}</span></td>
+<td>{% if r.att == "A" %}<span class="badge bad">Absent</span>{% elif r.att %}<span class="badge good">{{ r.att }}</span>{% else %}<span class="muted">not marked</span>{% endif %}</td>
+<td class="num" style="{% if r.balance < 0 %}color:var(--bad){% endif %}">{{ r.balance|floatformat:0|intcomma }}</td>
+<td>{% if price %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="stream" value="{{ stream.pk }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="student" value="{{ r.s.pk }}">{% if r.charged %}<span class="badge good">Served</span> <button class="btn small secondary" name="action" value="undo">Undo</button>{% else %}<button class="btn small" name="action" value="serve">Served</button>{% endif %}</form>{% endif %}</td>
+<td><form method="post" class="form-row" style="margin:0">{% csrf_token %}<input type="hidden" name="stream" value="{{ stream.pk }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><input type="hidden" name="student" value="{{ r.s.pk }}"><input name="amount" size="6" inputmode="numeric" placeholder="KES"><button class="btn small secondary" name="action" value="cash">Add</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No students in this class take school lunch. Tick "Takes lunch" on the student record.</td></tr>{% endfor %}</table>
+<p class="muted">Each lunch is charged once a day from the student's lunch account. A balance below zero means the parent owes for lunches already eaten. Parents top up by M-Pesa with account <strong>LUNCH</strong> followed by the admission number, or with cash here.</p></div>{% endif %}
+<div class="card"><h2>Owing for lunch</h2><table>{% for a in owing %}<tr><td>{{ a.student.full_name }}</td><td>{{ a.student.stream|default:"" }}</td><td class="num" style="color:var(--bad)">{{ a.balance|floatformat:0|intcomma }}</td></tr>{% empty %}<tr><td class="muted">Nobody owes for lunch.</td></tr>{% endfor %}</table></div>
+{% endblock %}
