@@ -3,34 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1b2d">
   <title>{% block title %}{{ title|default:"Dashboard" }}{% endblock %} · {{ SCHOOL_NAME }}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="manifest" href="{% static 'manifest.json' %}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% if not user.is_authenticated %} class="public"{% endif %}>
 <div class="offline-banner">You are offline. Attendance and marks are saved on this device and will sync when the connection returns.</div>
 {% if user.is_authenticated %}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <div class="layout">
-  <nav class="sidebar">
-    <div class="brand">{{ SCHOOL_NAME }}</div>
+  <nav class="sidebar" aria-label="Main menu">
+    <a class="brand" href="{% url 'home' %}"><span class="logo">{{ SCHOOL_NAME|first|upper }}</span><span>{{ SCHOOL_NAME }}</span></a>
     {% for section in menu %}
-      <h4>{{ section.title }}</h4>
-      {% for link in section.links %}<a href="{{ link.url }}" class="{% if link.active %}active{% endif %}">{{ link.label }}{% if link.label == "Notifications" and unread_notifications %} <span class="badge bad">{{ unread_notifications }}</span>{% endif %}</a>{% endfor %}
+      {% if forloop.first %}
+        <div class="nav-group flat">{% for link in section.links %}
+          <a href="{{ link.url }}" class="{% if link.active %}active{% endif %}">{% if forloop.first %}<svg class="ico" viewBox="0 0 24 24"><path d="{{ section.icon }}"/></svg>{% else %}<svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>{% endif %}{{ link.label }}{% if link.label == "Notifications" and unread_notifications %}<span class="count">{{ unread_notifications }}</span>{% endif %}</a>
+        {% endfor %}</div>
+      {% else %}
+        <details class="nav-group" data-key="{{ section.title|slugify }}"{% if section.open %} open data-active{% endif %}>
+          <summary><svg class="ico" viewBox="0 0 24 24"><path d="{{ section.icon }}"/></svg>{{ section.title }}<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></summary>
+          {% for link in section.links %}<a href="{{ link.url }}" class="{% if link.active %}active{% endif %}">{{ link.label }}</a>{% endfor %}
+        </details>
+      {% endif %}
     {% endfor %}
-    <h4>Account</h4>
-    <a href="{% url 'password_change' %}">Change password</a>
-    <form method="post" action="{% url 'logout' %}" style="padding:6px 20px">{% csrf_token %}<button class="btn small secondary" type="submit">Sign out</button></form>
-  </nav>
-  <main class="main">
-    <div class="topbar">
-      <h1>{% block heading %}{{ title|default:"Dashboard" }}{% endblock %}</h1>
-      <div class="actions">{% block actions %}{% endblock %} <span class="who">{{ user.get_full_name|default:user.username }} · {{ user.get_role_display }}{% if user.institution %} · {{ user.institution }}{% endif %}</span></div>
+    <div class="sidebar-foot">
+      <a href="{% url 'password_change' %}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Change password</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit"><svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form>
     </div>
+  </nav>
+  <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+  <main class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="menu-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></label>
+      <h1>{% block heading %}{{ title|default:"Dashboard" }}{% endblock %}</h1>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+      <div class="who" title="{{ user.get_full_name|default:user.username }}">
+        <span class="avatar">{% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}</span>
+        <span class="who-text"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.get_role_display }}{% if user.institution %} · {{ user.institution }}{% endif %}</small></span>
+      </div>
+    </header>
     {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
+<script>
+// Remember which menu sections are open; the section holding the current page always opens.
+(function () {
+  var key = "nav-open", saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
+  document.querySelectorAll("details.nav-group").forEach(function (d) {
+    if (!d.hasAttribute("data-active") && saved[d.dataset.key]) d.open = true;
+    d.addEventListener("toggle", function () { saved[d.dataset.key] = d.open; localStorage.setItem(key, JSON.stringify(saved)); });
+  });
+  var a = document.querySelector(".sidebar a.active"); if (a) a.scrollIntoView({ block: "nearest" });
+})();
+</script>
 {% else %}
   {% block public %}{% endblock %}
 {% endif %}

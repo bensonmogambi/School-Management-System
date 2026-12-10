@@ -17,7 +17,7 @@ ROLE_PERMISSIONS = {
     Role.DEPUTY: [("students", "*", EDIT), ("academics", "*", EDIT), ("attendance", "*", EDIT), ("boarding", "*", EDIT),
                   ("gate", "*", EDIT), ("fees", "invoice", VIEW), ("fees", "payment", VIEW), ("fees", "scholarship", VIEW),
                   ("hr", "staff", VIEW), ("hr", "leaverequest", EDIT), ("hr", "appraisal", EDIT), ("core", "term", VIEW),
-                  ("transport", "studenttransport", VIEW), ("operations", "*", VIEW)],
+                  ("transport", "studenttransport", VIEW), ("transport", "schooltrip", VIEW), ("operations", "*", VIEW)],
     Role.BURSAR: [("fees", "*", ALL), ("finance", "*", ALL), ("students", "student", VIEW), ("students", "guardian", VIEW),
                   ("transport", "fuellog", EDIT), ("transport", "maintenancelog", EDIT), ("transport", "route", VIEW),
                   ("boarding", "pocketmoneyaccount", EDIT), ("boarding", "pocketmoneytransaction", EDIT),

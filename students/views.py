@@ -1,17 +1,21 @@
 import json
 
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from core.audit import log_sensitive_view
 from core.models import AuditLog, Role
 from core.permissions import (DISCIPLINE, LEADERSHIP, role_required, scope_by_institution, staff_required,
                               user_has_role)
 
-from .models import LeavingCertificate, Student
+from .forms import AdmitStudentForm
+from .models import Guardian, LeavingCertificate, Student
 
 
 def _student_for(user, pk):
@@ -89,3 +93,49 @@ def data_export(request, pk):
     resp = HttpResponse(json.dumps(data, cls=DjangoJSONEncoder, indent=2), content_type="application/json")
     resp["Content-Disposition"] = f'attachment; filename="student-{s.admission_no.replace("/", "-")}-data.json"'
     return resp
+
+
+@role_required(*LEADERSHIP)
+def admit(request):
+    """Admit a student directly: enter the child's and guardian's details and the student is created at once."""
+    from fees.services import next_number
+    form = AdmitStudentForm(request.POST or None, request.FILES or None, user=request.user,
+                            initial={"admitted_on": timezone.localdate()})
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        stream = d["stream"]
+        inst = stream.grade.institution
+        with transaction.atomic():
+            s = Student.objects.create(
+                admission_no=d["admission_no"] or next_number(Student, "admission_no", f"{inst.code}/"),
+                upi=d["upi"], first_name=d["first_name"].strip(), middle_name=d["middle_name"].strip(),
+                last_name=d["last_name"].strip(), gender=d["gender"], date_of_birth=d["date_of_birth"],
+                institution=inst, stream=stream, residence=d["residence"], takes_lunch=d["takes_lunch"],
+                admitted_on=d["admitted_on"], medical_notes=d["medical_notes"], photo=d["photo"] or "",
+                data_consent=d["data_consent"], photo_consent=d["photo_consent"],
+                consent_date=timezone.localdate() if d["data_consent"] or d["photo_consent"] else None,
+                consent_given_by=d["guardian_name"] if d["data_consent"] or d["photo_consent"] else "")
+            s.subjects.set(inst.subjects.filter(compulsory=True))
+            # A parent already on record (same phone) is linked, so siblings share one guardian and one portal login.
+            g = form.existing_guardian()
+            linked = g is not None
+            if not linked:
+                g = Guardian.objects.create(
+                    name=d["guardian_name"].strip(), relationship=d["guardian_relationship"].strip(),
+                    phone=d["guardian_phone"].strip(), alt_phone=d["guardian_alt_phone"].strip(),
+                    email=d["guardian_email"], id_number=d["guardian_id_number"].strip())
+            g.students.add(s)
+            if s.takes_lunch:
+                from fees.lunch import account_for
+                account_for(s)
+        note = f" Linked to {g.name} ({g.phone}), who is already a parent at the school." if linked else ""
+        messages.success(request, f"Admitted {s.full_name} as {s.admission_no} in {stream}.{note}")
+        return redirect("student_detail", s.pk)
+    sections = [
+        ("Student", ["first_name", "middle_name", "last_name", "gender", "date_of_birth", "upi", "photo", "medical_notes"]),
+        ("Class", ["stream", "residence", "admission_no", "admitted_on", "takes_lunch"]),
+        ("Parent / guardian", ["guardian_name", "guardian_relationship", "guardian_phone", "guardian_alt_phone",
+                               "guardian_email", "guardian_id_number"]),
+        ("Consent", ["data_consent", "photo_consent"]),
+    ]
+    return render(request, "students/admit.html", {"title": "Admit a student", "form": form, "sections": sections})

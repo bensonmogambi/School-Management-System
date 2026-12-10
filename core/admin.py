@@ -20,6 +20,37 @@ class UserAdmin(BaseUserAdmin):
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         ("School role", {"fields": ("first_name", "last_name", "role", "institution", "phone")}),)
 
+    # Accounts that can approve spending or see everything. Only a superuser or the Director creates or edits them,
+    # so an HR officer can manage the staff's logins without being able to promote anyone (or themselves).
+    PROTECTED_ROLES = ("DIRECTOR", "PRINCIPAL", "ADMIN")
+
+    def _may_manage_leaders(self, request):
+        return request.user.is_superuser or request.user.role == "DIRECTOR"
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if request.user.is_superuser:
+            return fieldsets
+        hidden = {"is_staff", "is_superuser", "groups", "user_permissions"}  # set from the role automatically
+        return [(name, {**opts, "fields": [f for f in opts["fields"] if f not in hidden]}) for name, opts in fieldsets]
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "role" and not self._may_manage_leaders(request):
+            kwargs["choices"] = [(v, l) for v, l in db_field.choices if v not in self.PROTECTED_ROLES]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and (obj.is_superuser or obj.role in self.PROTECTED_ROLES) \
+                and not self._may_manage_leaders(request):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and (obj.is_superuser or obj.role in self.PROTECTED_ROLES) \
+                and not self._may_manage_leaders(request):
+            return False
+        return super().has_delete_permission(request, obj)
+
     def save_model(self, request, obj, form, change):
         from .models import Role
         obj.is_staff = obj.role != Role.PARENT

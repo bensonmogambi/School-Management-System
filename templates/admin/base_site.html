@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ SCHOOL_NAME }}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root, html[data-theme="light"] {
+    --primary: #2456c9; --secondary: #1b44a3; --accent: #9cc0ff; --primary-fg: #fff;
+    --header-bg: #0f1b2d; --header-color: #c3cede; --header-branding-color: #fff; --header-link-color: #fff;
+    --breadcrumbs-bg: #172840; --breadcrumbs-link-fg: #c3cede; --breadcrumbs-fg: #8ea3c4;
+    --link-fg: #2456c9; --link-hover-color: #1b44a3; --link-selected-fg: #1b44a3;
+    --button-bg: #2456c9; --button-hover-bg: #1b44a3; --default-button-bg: #1b44a3; --default-button-hover-bg: #163a8c;
+    --selected-row: #eaf0fd; --darkened-bg: #f7f9fc; --hairline-color: #e4e8ef; --border-color: #d3d9e3;
+  }
+  body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  #header { padding: 12px 32px; }
+  #branding h1 { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  #branding .logo { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 14px;
+    background: linear-gradient(135deg, #3d7bff, #2456c9); color: #fff; }
+  div.breadcrumbs { padding: 10px 32px; }
+  .module, .inline-group, #changelist .changelist-form-container { border-radius: 10px; }
+  .module h2, .module caption, .inline-group h2 { border-radius: 8px 8px 0 0; }
+  .button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 8px; }
+  input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel], textarea, select, .vTextField {
+    border-radius: 7px; padding: 6px 9px; }
+  .back-to-app { color: #fff !important; background: rgba(255,255,255,.1); padding: 5px 11px; border-radius: 999px; margin-right: 6px; }
+</style>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><h1 id="site-name"><span class="logo">{{ SCHOOL_NAME|first|upper }}</span>{{ SCHOOL_NAME }} · Records</h1></a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
+{% block welcome-msg %}<a class="back-to-app" href="/">← Back to the app</a> {{ block.super }}{% endblock %}
+{% block nav-global %}{% endblock %}

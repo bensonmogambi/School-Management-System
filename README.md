@@ -102,6 +102,8 @@ On an empty database, run `manage.py load_demo` instead of `createsuperuser`. **
 
 At the **clock-in kiosk**, use staff numbers `ST001`… with PIN `1234`.
 
+**Demo mode for sales demos:** set `DEMO_MODE=true` in `.env` to put one-click sign-in buttons for each role on the login page. Never turn it on at a real school: it shows the usernames and signs in with the shared demo password.
+
 ### 🧪 Tests
 
 ```bash

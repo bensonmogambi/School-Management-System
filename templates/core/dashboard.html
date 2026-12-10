@@ -7,7 +7,7 @@
   <div class="stat"><div class="label">Fees collected this term</div><div class="value">{{ collected|floatformat:0|intcomma }}</div><div class="sub">{% if collection_rate is not None %}{{ collection_rate|floatformat:0 }}% of {{ billed|floatformat:0|intcomma }} billed{% else %}No invoices this term{% endif %}</div></div>
   <div class="stat"><div class="label">Staff in today</div><div class="value">{{ totals.staff_in }}</div><div class="sub">of {{ totals.staff_total }} active staff</div></div>
 </div>
-<div class="card" style="margin-top:16px">
+<div class="card" style="margin-top:18px">
   <h2>By institution</h2>
   <table>
     <tr><th>Institution</th><th class="num">Students</th><th class="num">Day</th><th class="num">Boarders</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Not marked</th><th class="num">Attendance</th><th class="num">Billed ({{ CURRENCY }})</th><th class="num">Collected</th><th>Collection</th><th class="num">Staff in</th></tr>
@@ -24,6 +24,6 @@
 </div>
 <div class="card">
   <h2>Needs attention</h2>
-  {% for level, text, link in alerts %}<p><span class="badge {{ level }}">{{ level|upper }}</span> <a href="{{ link }}">{{ text }}</a></p>{% empty %}<p class="muted">Nothing needs attention right now.</p>{% endfor %}
+  <ul class="alerts">{% for level, text, link in alerts %}<li><span class="dot {{ level }}" title="{% if level == 'bad' %}Urgent{% else %}Check soon{% endif %}"></span><a href="{{ link }}">{{ text }}</a></li>{% empty %}<li class="muted">Nothing needs attention right now.</li>{% endfor %}</ul>
 </div>
 {% endblock %}

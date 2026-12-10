@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -13,6 +14,7 @@ from hr.models import LeaveRequest, StaffAttendance
 from students.models import Stream, Student, Subject
 
 from . import services
+from .pdf import pdf_filename, report_cards_pdf
 from .models import DAYS, Exam, Mark, Period, ReportComment, Substitution, TimetableSlot
 
 
@@ -111,17 +113,42 @@ def reports_pick(request):
         "streams": streams_for(request.user).distinct(), "current": Term.current()})
 
 
-@role_required(ACADEMIC)
-def reports(request, term_id, stream_id):
+def _stream_reports(request, term_id, stream_id, student_id=None):
     term = get_object_or_404(Term, pk=term_id)
     stream = get_object_or_404(Stream.objects.select_related("grade__institution"), pk=stream_id)
     if not streams_for(request.user).filter(pk=stream.pk).exists():
         raise PermissionDenied
+    students = Student.objects.filter(stream=stream, status="ACTIVE").order_by("last_name")
+    if student_id is not None:
+        students = students.filter(pk=student_id)
+        if not students:
+            raise PermissionDenied
     means = services.term_means(stream.grade, term)
-    cards = [services.term_report(s, term, grade_means=means)
-             for s in Student.objects.filter(stream=stream, status="ACTIVE").order_by("last_name")]
+    return term, stream, [services.term_report(s, term, grade_means=means) for s in students]
+
+
+def pdf_response(content, filename):
+    response = HttpResponse(content, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@role_required(ACADEMIC)
+def reports(request, term_id, stream_id):
+    term, stream, cards = _stream_reports(request, term_id, stream_id)
     return render(request, "academics/report_cards.html", {"title": f"Report cards: {stream}, {term}", "cards": cards,
                                                            "term": term, "stream": stream})
+
+
+@role_required(ACADEMIC)
+def reports_pdf(request, term_id, stream_id, student_id=None):
+    term, stream, cards = _stream_reports(request, term_id, stream_id, student_id)
+    if student_id is not None:
+        s = cards[0]["student"]
+        name = pdf_filename("report", s.admission_no, s.full_name, term)
+    else:
+        name = pdf_filename("report-cards", stream, term)
+    return pdf_response(report_cards_pdf(cards, title=f"Report cards: {stream}, {term}"), name)
 
 
 @role_required(ACADEMIC)

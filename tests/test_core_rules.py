@@ -250,6 +250,96 @@ class AccessTests(Base):
             c.force_login(u)
             self.assertEqual(c.get("/admin/students/disciplinerecord/").status_code, code, u.username)
 
+    def test_demo_sign_in_buttons_only_in_demo_mode(self):
+        from django.test import override_settings
+        User.objects.filter(pk=self.principal.pk).update(password="")
+        self.principal.set_password("demo1234")
+        self.principal.save()
+        with override_settings(DEMO_MODE=False):
+            r = Client().get("/accounts/login/")
+            self.assertNotContains(r, "Try it as")
+            self.assertNotContains(r, 'value="principal"')
+        with override_settings(DEMO_MODE=True):
+            c = Client()
+            r = c.get("/accounts/login/")
+            self.assertContains(r, "Try it as")
+            self.assertContains(r, 'value="principal"')
+            r = c.post("/accounts/login/", {"username": "principal", "password": "demo1234"})
+            self.assertRedirects(r, "/", fetch_redirect_response=False)
+            self.assertNotContains(c.get("/"), "Try it as")
+
+    def test_admit_student_directly(self):
+        from students.models import Subject
+        Subject.objects.create(institution=self.ghs, name="English", code="ENG", compulsory=True)
+        c = Client()
+        c.force_login(self.principal)
+        self.assertEqual(c.get("/students/admit/").status_code, 200)
+        data = {"first_name": "Neema", "last_name": "Achieng", "gender": "F", "stream": self.f3_stream.pk,
+                "residence": "DAY", "takes_lunch": "on", "admitted_on": "2026-01-06", "guardian_name": "Mary Achieng",
+                "guardian_relationship": "Mother", "guardian_phone": "0722000111", "data_consent": "on"}
+        r = c.post("/students/admit/", data)
+        s = Student.objects.get(first_name="Neema")
+        self.assertRedirects(r, f"/students/{s.pk}/")
+        self.assertEqual(s.institution, self.ghs)
+        self.assertTrue(s.admission_no.startswith("GHS/"))
+        self.assertEqual(list(s.subjects.values_list("code", flat=True)), ["ENG"])
+        self.assertTrue(hasattr(s, "lunch_account"))
+        self.assertEqual(s.consent_given_by, "Mary Achieng")
+        # A sibling with the same parent phone shares the guardian; a chosen admission number is kept.
+        r = c.post("/students/admit/", {**data, "first_name": "Baraka", "gender": "M", "admission_no": "GHS/777"})
+        sib = Student.objects.get(admission_no="GHS/777")
+        self.assertEqual(sib.guardians.get(), s.guardians.get())
+        # Duplicate admission numbers are refused.
+        r = c.post("/students/admit/", {**data, "first_name": "Imani", "admission_no": "ghs/777"})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Student.objects.filter(first_name="Imani").exists())
+        # A deputy admits only into their own institution; teachers cannot admit.
+        deputy = User.objects.create_user("dep_kg", password="x", role=Role.DEPUTY, institution=self.kg)
+        c.force_login(deputy)
+        r = c.post("/students/admit/", {**data, "first_name": "Zuri"})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Student.objects.filter(first_name="Zuri").exists())
+        r = c.post("/students/admit/", {**data, "first_name": "Zuri", "stream": self.kg_stream.pk})
+        self.assertEqual(Student.objects.get(first_name="Zuri").institution, self.kg)
+        c.force_login(self.teacher)
+        self.assertEqual(c.get("/students/admit/").status_code, 403)
+
+    def test_hr_adds_staff_and_logins_but_cannot_promote_anyone(self):
+        from core.roles import setup_groups, sync_user
+        from hr.models import Staff
+        setup_groups()
+        hr = User.objects.create_user("hr", password="x", role=Role.HR, is_staff=True)
+        sync_user(hr)
+        sync_user(self.director)
+        c = Client()
+        c.force_login(hr)
+        r = c.post("/admin/hr/staff/add/", {
+            "staff_no": "ST900", "first_name": "Wanjiru", "last_name": "Otieno", "gender": "F", "category": "SUBORDINATE",
+            "employer": "BOM", "job_title": "cook", "new_pin": "4321", "active": "on", "basic_salary": "18000",
+            "date_joined": "2026-01-05",
+            "documents-TOTAL_FORMS": 0, "documents-INITIAL_FORMS": 0, "pay_items-TOTAL_FORMS": 0, "pay_items-INITIAL_FORMS": 0})
+        self.assertEqual(r.status_code, 302, r.context and [r.context["adminform"].form.errors, [(f.formset.prefix, f.formset.non_form_errors(), f.formset.errors) for f in r.context["inline_admin_formsets"]]])
+        self.assertTrue(Staff.objects.filter(staff_no="ST900").exists())
+
+        form = c.get("/admin/core/user/add/").content.decode()
+        self.assertNotIn('value="DIRECTOR"', form)
+        self.assertNotIn("is_superuser", form)
+        r = c.post("/admin/core/user/add/", {"username": "cook1", "password1": "Strong-pass-123", "password2": "Strong-pass-123",
+                                             "role": "TEACHER", "usable_password": "true"})
+        self.assertEqual(r.status_code, 302)
+        r = c.post("/admin/core/user/add/", {"username": "boss", "password1": "Strong-pass-123", "password2": "Strong-pass-123",
+                                             "role": "DIRECTOR", "usable_password": "true"})
+        self.assertEqual(r.status_code, 200)  # form error: not an allowed role
+        self.assertFalse(User.objects.filter(username="boss").exists())
+        # HR cannot edit, reset or delete leadership accounts, nor make itself a superuser.
+        self.assertEqual(c.post(f"/admin/core/user/{self.director.pk}/password/",
+                                {"password1": "Hijack-123!", "password2": "Hijack-123!"}).status_code, 403)
+        self.assertEqual(c.post(f"/admin/core/user/{self.director.pk}/delete/", {"post": "yes"}).status_code, 403)
+        c.post(f"/admin/core/user/{hr.pk}/change/", {"username": "hr", "role": "HR", "is_superuser": "on", "is_active": "on",
+                                                     "date_joined_0": "2026-01-01", "date_joined_1": "00:00:00"})
+        hr.refresh_from_db()
+        self.assertFalse(hr.is_superuser)
+
     def test_parent_sees_only_own_children(self):
         mine, other = self.student("GHS/10"), self.student("GHS/11")
         parent = User.objects.create_user("p", password="x", role=Role.PARENT)
@@ -324,6 +414,34 @@ class AttendanceAndAcademicsTests(Base):
         c.force_login(self.teacher)
         r = c.get(f"/academics/reports/{self.term.pk}/{self.f3_stream.pk}/")
         self.assertContains(r, s.full_name)
+
+    def test_report_cards_download_as_pdf(self):
+        s, other = self.student("GHS/41"), self.student("GHS/42")
+        c = Client()
+        c.force_login(self.teacher)
+        base = f"/academics/reports/{self.term.pk}/{self.f3_stream.pk}/"
+        r = c.get(base + "pdf/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertIn("attachment;", r["Content-Disposition"])
+        self.assertTrue(r.content.startswith(b"%PDF"))
+        r = c.get(f"{base}{s.pk}/pdf/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("ghs41", r["Content-Disposition"])
+        # A teacher from another institution cannot download this class.
+        outsider = User.objects.create_user("kgteacher", password="x", role=Role.TEACHER, institution=self.kg)
+        c.force_login(outsider)
+        self.assertEqual(c.get(base + "pdf/").status_code, 403)
+        # Parents download only their own child's card.
+        parent = User.objects.create_user("p", password="x", role=Role.PARENT)
+        g = s.guardians.first()
+        g.user = parent
+        g.save()
+        c.force_login(parent)
+        r = c.get(f"/portal/child/{s.pk}/report/{self.term.pk}/pdf/")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.content.startswith(b"%PDF"))
+        self.assertEqual(c.get(f"/portal/child/{other.pk}/report/{self.term.pk}/pdf/").status_code, 403)
 
 
 class BoardingAndHrTests(Base):

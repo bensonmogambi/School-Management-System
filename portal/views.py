@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from academics.models import Homework, Mark
+from academics.pdf import pdf_filename, report_cards_pdf
+from academics.views import pdf_response
 from academics.services import term_report
 from attendance.models import ClassAttendance
 from core.models import Role, Term
@@ -66,6 +68,14 @@ def report(request, pk, term_id):
     c = _child(request.user, pk)
     term = get_object_or_404(Term, pk=term_id)
     return render(request, "portal/report.html", {"title": f"Report card: {term}", "r": term_report(c, term)})
+
+
+@parent_required
+def report_pdf(request, pk, term_id):
+    c = _child(request.user, pk)
+    term = get_object_or_404(Term, pk=term_id)
+    return pdf_response(report_cards_pdf([term_report(c, term)], title=f"Report card: {c.full_name}, {term}"),
+                        pdf_filename("report", c.admission_no, c.full_name, term))
 
 
 @parent_required

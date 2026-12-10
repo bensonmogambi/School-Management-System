@@ -1,15 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block public %}
-<div class="login-box card">
-  <h2>{{ SCHOOL_NAME }}</h2>
-  <p class="muted">Sign in to continue.</p>
-  {% if form.errors %}<ul class="messages"><li class="error">Your username and password didn't match. Please try again.</li></ul>{% endif %}
-  <form method="post">{% csrf_token %}
-    <div style="margin-bottom:10px"><label>Username</label><input name="username" autofocus required style="width:100%"></div>
-    <div style="margin-bottom:14px"><label>Password</label><input type="password" name="password" required style="width:100%"></div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn" type="submit" style="width:100%">Sign in</button>
-  </form>
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand"><span class="logo">{{ SCHOOL_NAME|first|upper }}</span>{{ SCHOOL_NAME }}</div>
+    <h1>Everything your school runs on, in one place.</h1>
+    <p>Students, attendance, marks and report cards, fees and M-Pesa, payroll, boarding, transport and the gate, for staff and parents alike.</p>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Attendance and report cards</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Fees, M-Pesa and lunch</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Payroll and staff records</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Bus, boarding and gate safety</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Parent portal</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Works offline in class</li>
+    </ul>
+    <div class="foot">Access is limited by role. Your activity is recorded in the audit log.</div>
+  </section>
+  <section class="auth-panel">
+    <h2>Sign in</h2>
+    <p class="lead">Welcome back. Use the username and password the school gave you.</p>
+    {% if form.errors %}<ul class="messages"><li class="error">Your username and password didn't match. Please try again.</li></ul>{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="field"><label for="id_username">Username</label><input id="id_username" name="username" autocomplete="username" autofocus required></div>
+      <div class="field"><label for="id_password">Password</label><input id="id_password" type="password" name="password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn wide" type="submit">Sign in</button>
+    </form>
+    {% if demo_accounts %}
+    <div class="demo">
+      <h3><span class="badge warn">Demo</span> Try it as…</h3>
+      <p>Pick a role to sign in instantly. Every demo account uses the password <strong>{{ DEMO_PASSWORD }}</strong>.</p>
+      <div class="demo-grid">
+        {% for a in demo_accounts %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="username" value="{{ a.username }}"><input type="hidden" name="password" value="{{ DEMO_PASSWORD }}">
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit"><strong>{{ a.role }}</strong><small>{{ a.detail }}</small></button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not form.fields.stream.queryset.exists %}<div class="card muted">No classes are set up yet. Add grades and streams in the back office first.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" style="max-width:860px">{% csrf_token %}
+{% if form.non_field_errors %}<div class="card" style="color:var(--bad)">{{ form.non_field_errors }}</div>{% endif %}
+{% for section, names in sections %}
+<div class="card"><h2>{{ section }}</h2>
+<div class="grid cols-3">{% for f in form %}{% if f.name in names %}
+<div{% if f.name == "medical_notes" or f.field.widget.input_type == "checkbox" %} style="grid-column:1/-1"{% endif %}>
+{% if f.field.widget.input_type == "checkbox" %}<label style="color:inherit;font-size:14px">{{ f }} {{ f.label }}</label>
+{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} *{% endif %}</label>{{ f }}{% endif %}
+{% if f.help_text %}<div class="muted" style="font-size:12px">{{ f.help_text }}</div>{% endif %}
+{% for e in f.errors %}<div style="color:var(--bad);font-size:13px">{{ e }}</div>{% endfor %}
+</div>{% endif %}{% endfor %}</div></div>
+{% endfor %}
+<button class="btn">Admit student</button>
+</form>
+{% endblock %}

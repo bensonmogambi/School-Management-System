@@ -6,7 +6,7 @@
 <div class="stat"><div class="label">Attendance (30 days)</div><div class="value">{{ present }} / {{ attendance.count }}</div><div class="sub">days present</div></div>
 <div class="stat"><div class="label">{% if pocket %}Pocket money{% else %}Class{% endif %}</div><div class="value">{% if pocket %}{{ pocket.balance|floatformat:0|intcomma }}{% else %}{{ c.stream|default:"—" }}{% endif %}</div></div></div>
 <div class="grid cols-2" style="margin-top:16px">
-<div class="card"><h2>Report cards</h2>{% for t in terms %}<p><a href="{% url 'portal_report' c.pk t.pk %}">{{ t }}</a></p>{% empty %}<p class="muted">No results published yet.</p>{% endfor %}
+<div class="card"><h2>Report cards</h2>{% for t in terms %}<p><a href="{% url 'portal_report' c.pk t.pk %}">{{ t }}</a> · <a href="{% url 'portal_report_pdf' c.pk t.pk %}">Download PDF</a></p>{% empty %}<p class="muted">No results published yet.</p>{% endfor %}
 <h2 style="margin-top:16px">Homework due</h2>{% for h in homework %}<p><strong>{{ h.subject }}</strong>: {{ h.title }} <span class="muted">due {{ h.due_on|date:"D d M" }}</span></p>{% empty %}<p class="muted">Nothing due.</p>{% endfor %}</div>
 <div class="card"><h2>Transport</h2>{% if transport %}<p>{{ transport.route }} · stop {{ transport.stop.name }} ({{ transport.get_service_display }})</p>
 {% for b in bus_today %}<p>{{ b.get_event_display }} at {{ b.at|time:"H:i" }}{% if b.released_to %} to {{ b.released_to.name }}{% endif %}</p>{% empty %}<p class="muted">No bus activity today.</p>{% endfor %}{% else %}<p class="muted">Not on a school bus.</p>{% endif %}

@@ -125,6 +125,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 # --- School ---------------------------------------------------------------
 SCHOOL_NAME = env("SCHOOL_NAME", "Our School")
+# Demo mode puts one-click sign-in buttons for the demo accounts on the login page. For sales demos only:
+# never turn it on at a real school, because it shows usernames and signs in with the shared demo password.
+DEMO_MODE = env_bool("DEMO_MODE", False)
+DEMO_PASSWORD = "demo1234"
 CURRENCY = "KES"
 
 # --- SMS (Africa's Talking) -------------------------------------------------
