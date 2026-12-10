@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block content %}
 <div class="card" style="max-width:720px"><p>Creates one invoice per active student from the fee structures for their institution, grade and day/boarding status, adds transport for students on a bus route, and applies scholarship waivers against each sponsor. Each invoice is posted to the ledger. Running it again only adds invoices for students who do not have one yet.</p>
 <form method="post" class="form-row">{% csrf_token %}
 <div><label>Term</label><select name="term">{% for t in terms %}<option value="{{ t.pk }}" {% if t == current %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
 <div><label>Institution</label><select name="institution"><option value="">All institutions</option>{% for i in institutions %}<option value="{{ i.pk }}">{{ i }}</option>{% endfor %}</select></div>
 <div><button class="btn">Generate invoices</button></div></form>
-<p class="muted">Set fee structures under <a href="/admin/fees/feestructure/">Fee structures</a> first.</p></div>
+<p class="muted">Set fee structures under {% if user|may_open:"/admin/fees/feestructure/" %}<a href="/admin/fees/feestructure/">Fee structures</a>{% endif %} first.</p></div>
 <div class="card"><h2>Latest invoices</h2><table>{% for i in recent %}<tr><td>{{ i.number }}</td><td>{{ i.student.full_name }}</td><td>{{ i.term }}</td><td class="num">{{ i.total|floatformat:0 }}</td></tr>{% endfor %}</table></div>
 {% endblock %}

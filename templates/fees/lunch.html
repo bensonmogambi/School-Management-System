@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "base.html" %}{% load access %}{% load humanize %}
 {% block content %}
 <form method="get" class="form-row"><div><label>Class</label><select name="stream" onchange="this.form.submit()"><option value="">Choose…</option>{% for s in streams %}<option value="{{ s.pk }}" {% if s == stream %}selected{% endif %}>{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
 <div><label>Date</label><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" onchange="this.form.submit()"></div></form>
@@ -6,7 +6,7 @@
 <div class="stat"><div class="label">Lunch sales</div><div class="value">{{ summary.sales|floatformat:0|intcomma }}</div></div>
 <div class="stat"><div class="label">Top-ups received</div><div class="value">{{ summary.topups|floatformat:0|intcomma }}</div></div></div>
 {% if stream %}<div class="card" style="margin-top:16px"><h2>{{ stream }}{% if price %} · KES {{ price|floatformat:0 }} a day{% endif %}</h2>
-{% if not price %}<p class="badge bad">No lunch price set for {{ stream.grade.institution }}. Add one under <a href="/admin/fees/lunchprice/">Lunch prices</a>.</p>{% else %}
+{% if not price %}<p class="badge bad">No lunch price set for {{ stream.grade.institution }}. Add one under {% if user|may_open:"/admin/fees/lunchprice/" %}<a href="/admin/fees/lunchprice/">Lunch prices</a>{% endif %}.</p>{% else %}
 <form method="post" style="margin-bottom:10px">{% csrf_token %}<input type="hidden" name="stream" value="{{ stream.pk }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}"><button class="btn" name="action" value="charge_all">Charge lunch for everyone marked present</button></form>{% endif %}
 <table><tr><th>Student</th><th>Register</th><th class="num">Balance</th><th>Lunch</th><th>Cash paid today</th></tr>
 {% for r in rows %}<tr><td>{{ r.s.full_name }} <span class="muted">{{ r.s.admission_no }}</span></td>

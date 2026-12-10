@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <div class="card"><div id="map"></div><p class="muted" id="status">Loading positions…</p>
-<p class="muted">Positions come from GPS trackers or the driver's phone posting to <code>/transport/api/gps/</code> with a device token (set up under <a href="/admin/core/device/">Devices</a>). Buses not heard from in 30 minutes are hidden.</p></div>
+<p class="muted">Positions come from GPS trackers or the driver's phone posting to <code>/transport/api/gps/</code> with a device token (set up under {% if user|may_open:"/admin/core/device/" %}<a href="/admin/core/device/">Devices</a>{% else %}Devices{% endif %}). Buses not heard from in 30 minutes are hidden.</p></div>
 {% endblock %}
 {% block scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>

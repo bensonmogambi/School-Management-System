@@ -30,14 +30,15 @@ class InvoiceLineInline(admin.TabularInline):
     model = InvoiceLine
     extra = 0
 
+    # Lines of a posted invoice are fixed; otherwise the role's own permissions apply.
     def has_change_permission(self, request, obj=None):
-        return not (obj and obj.posted)
+        return not (obj and obj.posted) and super().has_change_permission(request, obj)
 
     def has_add_permission(self, request, obj=None):
-        return not (obj and obj.posted)
+        return not (obj and obj.posted) and super().has_add_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
-        return not (obj and obj.posted)
+        return not (obj and obj.posted) and super().has_delete_permission(request, obj)
 
 
 @admin.register(Invoice)
@@ -72,7 +73,8 @@ class PaymentAdmin(ScopedAdmin):
     date_hierarchy = "date"
 
     def has_change_permission(self, request, obj=None):
-        return obj is None or not obj.posted
+        # Posted payments are corrected by a new entry, never edited; everything still needs the role's permission.
+        return (obj is None or not obj.posted) and super().has_change_permission(request, obj)
 
     def save_model(self, request, obj, form, change):
         if not obj.receipt_no:
@@ -188,7 +190,8 @@ class LunchTransactionAdmin(ScopedAdmin):
     readonly_fields = ("recorded_by", "posted")
 
     def has_change_permission(self, request, obj=None):
-        return obj is None
+        # Recorded transactions are never edited; the list still needs the role's own permission.
+        return obj is None and super().has_change_permission(request, obj)
 
     def save_model(self, request, obj, form, change):
         obj.recorded_by = obj.recorded_by or request.user

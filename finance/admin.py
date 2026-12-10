@@ -52,7 +52,7 @@ class JournalEntryAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         # System-generated entries are corrected with a new reversing entry, never edited.
-        return obj is None or obj.source in ("", "manual")
+        return (obj is None or obj.source in ("", "manual")) and super().has_change_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
         return False

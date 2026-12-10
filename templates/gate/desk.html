@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block content %}
 <div class="grid cols-2">
 <div class="card"><h2>Sign a visitor in</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="visitor_in">
@@ -8,7 +8,7 @@
 <button class="btn">Sign in</button></form></div>
 <div class="card"><h2>On site now ({{ on_site|length }}) · {{ today_count }} today</h2><table>
 {% for v in on_site %}<tr><td><strong>{{ v.name }}</strong><br><span class="muted">{{ v.purpose }} → {{ v.host }}</span></td><td>{{ v.time_in|time:"H:i" }}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="visitor_out"><input type="hidden" name="visitor" value="{{ v.pk }}"><button class="btn small secondary">Sign out</button></form></td></tr>
-{% empty %}<tr><td class="muted">No visitors on site.</td></tr>{% endfor %}</table><p><a href="/admin/gate/visitor/">Full visitor log</a></p></div></div>
+{% empty %}<tr><td class="muted">No visitors on site.</td></tr>{% endfor %}</table><p>{% if user|may_open:"/admin/gate/visitor/" %}<a href="/admin/gate/visitor/">Full visitor log</a>{% endif %}</p></div></div>
 <div class="card"><h2>Gate passes</h2>
 <form method="get" class="form-row"><div><label>Pass number, admission no. or name</label><input name="q" value="{{ q }}"></div><div><button class="btn small">Find</button></div></form>
 <table><tr><th>No.</th><th>Person</th><th>Reason</th><th>Valid</th><th>Status</th><th></th></tr>

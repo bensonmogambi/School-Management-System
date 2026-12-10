@@ -48,6 +48,13 @@ class StaffAdmin(ScopedAdmin):
             obj.clock_pin = make_password(pin)
         super().save_model(request, obj, form, change)
 
+    def get_list_display(self, request):
+        # The badge's QR code clocks a person in, so only HR (and leadership above it) may open it.
+        from core.models import Role
+        from core.permissions import HR_ROLES, user_has_role
+        cols = super().get_list_display(request)
+        return cols if user_has_role(request.user, HR_ROLES) else tuple(c for c in cols if c != "qr")
+
     @admin.display(description="QR badge")
     def qr(self, obj):
         return format_html('<a href="/hr/badge/{}/" target="_blank">Badge</a>', obj.pk)

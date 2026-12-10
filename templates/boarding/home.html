@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block content %}
 <div class="card"><h2>Dorms · roll call for {{ today|date:"l j F" }}</h2>
 <table><tr><th>Dorm</th><th>Institution</th><th>Matron / patron</th><th class="num">Beds</th><th class="num">Occupied</th><th>Evening</th><th>Night</th></tr>
@@ -6,8 +6,8 @@
 <td>{% if x.evening %}<span class="badge good">Done</span>{% endif %} <a href="{% url 'roll_call' x.d.pk 'evening' %}">{% if x.evening %}Edit{% else %}Take{% endif %}</a></td>
 <td>{% if x.night %}<span class="badge good">Done</span>{% endif %} <a href="{% url 'roll_call' x.d.pk 'night' %}">{% if x.night %}Edit{% else %}Take{% endif %}</a>{% if x.absent %} <span class="badge bad">{{ x.absent }} absent</span>{% endif %}</td></tr>
 {% empty %}<tr><td class="muted">No dorms assigned to you.</td></tr>{% endfor %}</table>
-<p><a href="/admin/boarding/bedallocation/add/">Allocate a bed</a> · <a href="/admin/boarding/exeat/add/">Request an exeat</a> · <a href="/admin/boarding/visitingday/">Visiting days</a> · <a href="/admin/boarding/travellist/">Travel lists</a></p></div>
+<p class="linkrow">{% if user|may_open:"/admin/boarding/bedallocation/add/" %}<a href="/admin/boarding/bedallocation/add/">Allocate a bed</a>{% endif %} {% if user|may_open:"/admin/boarding/exeat/add/" %}<a href="/admin/boarding/exeat/add/">Request an exeat</a>{% endif %} {% if user|may_open:"/admin/boarding/visitingday/" %}<a href="/admin/boarding/visitingday/">Visiting days</a>{% endif %} {% if user|may_open:"/admin/boarding/travellist/" %}<a href="/admin/boarding/travellist/">Travel lists</a>{% endif %}</p></div>
 <div class="grid cols-2">
-<div class="card"><h2>Exeats awaiting approval</h2><table>{% for e in pending %}<tr><td>{{ e.student }}</td><td>{{ e.leave_at|date:"d M H:i" }}</td><td><a href="/admin/boarding/exeat/{{ e.pk }}/change/">Open</a></td></tr>{% empty %}<tr><td class="muted">None.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Exeats awaiting approval</h2><table>{% for e in pending %}<tr><td>{{ e.student }}</td><td>{{ e.leave_at|date:"d M H:i" }}</td><td>{% if user|may_open:"/admin/boarding/exeat/" %}<a href="/admin/boarding/exeat/{{ e.pk }}/change/">Open</a>{% endif %}</td></tr>{% empty %}<tr><td class="muted">None.</td></tr>{% endfor %}</table></div>
 <div class="card"><h2>Out on exeat now</h2><table>{% for e in out %}<tr><td>{{ e.student }}</td><td>Back by {{ e.return_by|date:"d M H:i" }}</td><td>{% if e.overdue %}<span class="badge bad">Overdue</span>{% endif %}</td></tr>{% empty %}<tr><td class="muted">Nobody is out.</td></tr>{% endfor %}</table></div></div>
 {% endblock %}

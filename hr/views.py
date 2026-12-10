@@ -141,7 +141,10 @@ def payroll_run(request, pk):
     slips = run.payslips.select_related("staff")
     totals = slips.aggregate(**{f: Sum(f) for f in ["gross", "nssf", "shif", "housing_levy", "paye", "other_deductions", "net",
                                                      "employer_nssf", "employer_housing_levy"]})
-    return render(request, "hr/payroll.html", {"title": str(run), "run": run, "slips": slips, "totals": totals})
+    return render(request, "hr/payroll.html", {
+        "title": str(run), "run": run, "slips": slips, "totals": totals,
+        "can_generate": user_has_role(request.user, HR_ROLES),
+        "can_post": user_has_role(request.user, (Role.DIRECTOR, Role.PRINCIPAL, Role.BURSAR))})
 
 
 @login_required

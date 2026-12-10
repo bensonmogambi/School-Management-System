@@ -250,6 +250,50 @@ class AccessTests(Base):
             c.force_login(u)
             self.assertEqual(c.get("/admin/students/disciplinerecord/").status_code, code, u.username)
 
+    def test_money_records_need_the_role_permission(self):
+        """Read-only money screens once skipped the role check: any staff member could list the ledger."""
+        from core.roles import setup_groups, sync_user
+        setup_groups()
+        for role, name in [(Role.GATE, "gate1"), (Role.STORE, "store1"), (Role.TEACHER, "teach2")]:
+            u = User.objects.create_user(name, password="x", role=role, is_staff=True, institution=self.ghs)
+            sync_user(u)
+            c = Client()
+            c.force_login(u)
+            for url in ["/admin/finance/journalentry/", "/admin/finance/journalentry/add/",
+                        "/admin/boarding/pocketmoneytransaction/", "/admin/fees/lunchtransaction/", "/admin/fees/payment/"]:
+                self.assertEqual(c.get(url).status_code, 403, f"{name} {url}")
+        sync_user(self.bursar)
+        c = Client()
+        c.force_login(self.bursar)
+        self.assertEqual(c.get("/admin/finance/journalentry/").status_code, 200)
+
+    def test_links_and_buttons_shown_only_to_people_they_work_for(self):
+        from core.permissions import can_open
+        from core.roles import setup_groups, sync_user
+        from hr.models import PayrollRun
+        setup_groups()
+        hr = User.objects.create_user("hr2", password="x", role=Role.HR, is_staff=True)
+        deputy = User.objects.create_user("dep2", password="x", role=Role.DEPUTY, is_staff=True, institution=self.ghs)
+        for u in (hr, deputy, self.bursar):
+            sync_user(u)
+        self.assertTrue(can_open(self.bursar, "/fees/pay/"))
+        self.assertFalse(can_open(deputy, "/fees/pay/"))
+        self.assertFalse(can_open(deputy, "/admin/fees/mpesatransaction/?payment__isempty=1"))
+        self.assertTrue(can_open(deputy, "/admin/hr/leaverequest/add/"))
+        self.assertFalse(can_open(deputy, "/admin/finance/spendrequest/add/"))
+        # Payroll: HR generates, the bursar approves; each sees only their own button.
+        run = PayrollRun.objects.create(year=2026, month=1)
+        c = Client()
+        c.force_login(hr)
+        page = c.get(f"/hr/payroll/{run.pk}/").content.decode()
+        self.assertIn('value="generate"', page)
+        c.force_login(self.bursar)
+        page = c.get(f"/hr/payroll/{run.pk}/").content.decode()
+        self.assertNotIn('value="generate"', page)
+        # A deputy's fees page has no "Record a payment" button they could not use.
+        c.force_login(deputy)
+        self.assertNotContains(c.get("/fees/"), "Record a payment")
+
     def test_demo_sign_in_buttons_only_in_demo_mode(self):
         from django.test import override_settings
         User.objects.filter(pk=self.principal.pk).update(password="")

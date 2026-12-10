@@ -1,7 +1,7 @@
-{% extends "base.html" %}{% load humanize %}
-{% block actions %}<a class="btn small" href="{% url 'payment_new' %}">Record a payment</a>{% endblock %}
+{% extends "base.html" %}{% load access %}{% load humanize %}
+{% block actions %}{% url 'payment_new' as pay_url %}{% if user|may_open:pay_url %}<a class="btn small" href="{{ pay_url }}">Record a payment</a>{% endif %}{% endblock %}
 {% block content %}
-{% if unmatched %}<ul class="messages"><li class="error"><a href="/admin/fees/mpesatransaction/?payment__isempty=1&lunch_topup__isempty=1">{{ unmatched }} M-Pesa payment(s) could not be matched to an admission number. Assign them to students.</a></li></ul>{% endif %}
+{% if unmatched %}<ul class="messages"><li class="error">{% if user|may_open:"/admin/fees/mpesatransaction/" %}<a href="/admin/fees/mpesatransaction/?payment__isempty=1&lunch_topup__isempty=1">{{ unmatched }} M-Pesa payment(s) could not be matched to an admission number. Assign them to students.</a>{% else %}{{ unmatched }} M-Pesa payment(s) could not be matched to an admission number. Assign them to students.{% endif %}</li></ul>{% endif %}
 <div class="card"><h2>{{ term|default:"No current term set" }}</h2>
 <table><tr><th>Institution</th><th class="num">Billed</th><th class="num">Scholarship waivers</th><th class="num">Net billed</th><th class="num">Collected</th><th>Collection</th></tr>
 {% for r in rows %}<tr><td>{{ r.inst }}</td><td class="num">{{ r.billed|floatformat:0|intcomma }}</td><td class="num">{{ r.waived|floatformat:0|intcomma }}</td><td class="num">{{ r.net|floatformat:0|intcomma }}</td><td class="num">{{ r.collected|floatformat:0|intcomma }}</td>

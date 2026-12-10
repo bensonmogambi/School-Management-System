@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from attendance.services import present_today
 from boarding.models import Exeat
+from core.permissions import can_open
 from fees.models import InvoiceLine, MpesaTransaction, Payment, Scholarship
 from finance.models import SpendRequest
 from hr.models import Staff, StaffAttendance, StaffDocument
@@ -77,4 +78,5 @@ def alerts(user):
     nc = Student.objects.filter(status="ACTIVE", data_consent=False).count()
     if nc:
         out.append(("warn", f"{nc} active student(s) without recorded parental data consent", "/admin/students/student/?data_consent__exact=0"))
-    return out
+    # Show each person only the alerts they can act on.
+    return [a for a in out if can_open(user, a[2])]

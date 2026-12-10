@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "base.html" %}{% load access %}{% load humanize %}
 {% block content %}
 {% include "finance/_period.html" %}
 <div class="grid cols-4">
@@ -15,5 +15,5 @@
 {% if budgets_over %}<div class="card"><h2>Budgets at 90% or more</h2><table>{% for b in budgets_over %}<tr><td>{{ b.budget.department }}</td><td>{{ b.budget.account.name }}</td><td class="num">{{ b.used_pct|floatformat:0 }}%</td></tr>{% endfor %}</table></div>{% endif %}
 <div class="card"><h2>Latest ledger entries</h2><table><tr><th>Date</th><th>Memo</th><th>Lines</th></tr>
 {% for e in recent %}<tr><td>{{ e.date|date:"d M" }}</td><td>{{ e.memo }}</td><td class="muted">{% for l in e.lines.all %}{{ l.account.code }} {% if l.debit %}Dr {{ l.debit|floatformat:0|intcomma }}{% else %}Cr {{ l.credit|floatformat:0|intcomma }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
-<p><a href="/admin/finance/journalentry/">All journal entries</a> · <a href="/admin/finance/journalentry/add/">Manual journal</a> · <a href="/admin/finance/otherincome/add/">Record other income</a> · <a href="/admin/finance/directexpense/add/">Record an expense</a> · <a href="/admin/finance/pettycashvoucher/add/">Petty cash voucher</a> · <a href="/admin/finance/supplierbill/add/">Supplier bill</a></p></div>
+<p class="linkrow">{% if user|may_open:"/admin/finance/journalentry/" %}<a href="/admin/finance/journalentry/">All journal entries</a>{% endif %} {% if user|may_open:"/admin/finance/journalentry/add/" %}<a href="/admin/finance/journalentry/add/">Manual journal</a>{% endif %} {% if user|may_open:"/admin/finance/otherincome/add/" %}<a href="/admin/finance/otherincome/add/">Record other income</a>{% endif %} {% if user|may_open:"/admin/finance/directexpense/add/" %}<a href="/admin/finance/directexpense/add/">Record an expense</a>{% endif %} {% if user|may_open:"/admin/finance/pettycashvoucher/add/" %}<a href="/admin/finance/pettycashvoucher/add/">Petty cash voucher</a>{% endif %} {% if user|may_open:"/admin/finance/supplierbill/add/" %}<a href="/admin/finance/supplierbill/add/">Supplier bill</a>{% endif %}</p></div>
 {% endblock %}

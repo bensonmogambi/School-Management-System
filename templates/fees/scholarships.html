@@ -1,8 +1,8 @@
-{% extends "base.html" %}{% load humanize %}
-{% block actions %}{% if user.role != "DEPUTY" %}<form method="post" style="display:inline">{% csrf_token %}<button class="btn small">Run renewal review for {{ term }}</button></form>{% endif %} <a class="btn small secondary" href="/admin/fees/scholarship/add/">Award a scholarship</a>{% endblock %}
+{% extends "base.html" %}{% load access %}{% load humanize %}
+{% block actions %}{% if user.role != "DEPUTY" %}<form method="post" style="display:inline">{% csrf_token %}<button class="btn small">Run renewal review for {{ term }}</button></form>{% endif %} {% if user|may_open:"/admin/fees/scholarship/add/" %}<a class="btn small secondary" href="/admin/fees/scholarship/add/">Award a scholarship</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="card"><h2>Flagged for review</h2><table><tr><th>Student</th><th>Type</th><th>Sponsor</th><th>Reason</th><th></th></tr>
-{% for s in flagged %}<tr><td>{{ s.student }}</td><td>{{ s.type }}</td><td>{{ s.sponsor }}</td><td>{{ s.review_reason }}</td><td><a href="/admin/fees/scholarship/{{ s.pk }}/change/">Decide</a></td></tr>
+{% for s in flagged %}<tr><td>{{ s.student }}</td><td>{{ s.type }}</td><td>{{ s.sponsor }}</td><td>{{ s.review_reason }}</td><td>{% if user|may_open:"/admin/fees/scholarship/" %}<a href="/admin/fees/scholarship/{{ s.pk }}/change/">Decide</a>{% endif %}</td></tr>
 {% empty %}<tr><td class="muted">No scholarships flagged.</td></tr>{% endfor %}</table></div>
 <div class="card"><h2>Waivers this term by type and sponsor</h2><table><tr><th>Type</th><th>Sponsor</th><th class="num">Waived ({{ CURRENCY }})</th></tr>
 {% for w in waivers %}<tr><td>{{ w.scholarship__type__name }}</td><td>{{ w.scholarship__sponsor__name }}</td><td class="num">{% widthratio w.t -1 1 %}</td></tr>{% empty %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</table></div>

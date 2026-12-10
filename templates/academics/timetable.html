@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block actions %}<button class="btn small secondary" onclick="window.print()">Print</button>{% endblock %}
 {% block content %}
 <form method="get" class="form-row no-print">
@@ -8,5 +8,5 @@
 <table><tr><th>Period</th>{% for d, name in days %}<th>{{ name }}</th>{% endfor %}</tr>
 {% for row in table %}<tr><td><strong>{{ row.period.label|default:row.period.number }}</strong><br><span class="muted">{{ row.period.start|time:"H:i" }}–{{ row.period.end|time:"H:i" }}</span></td>
 {% for c in row.cells %}<td>{% if row.period.is_break %}<span class="muted">Break</span>{% elif c %}<strong>{{ c.subject }}</strong><br><span class="muted">{% if stream %}{{ c.teacher }}{% else %}{{ c.stream }}{% endif %}{% if c.room %} · {{ c.room }}{% endif %}</span>{% endif %}</td>{% endfor %}</tr>
-{% empty %}<tr><td class="muted">Choose a class or teacher. Lessons are entered under <a href="/admin/academics/timetableslot/">Timetable slots</a>; periods under <a href="/admin/academics/period/">Periods</a>.</td></tr>{% endfor %}</table></div>
+{% empty %}<tr><td class="muted">Choose a class or teacher. Lessons are entered under {% if user|may_open:"/admin/academics/timetableslot/" %}<a href="/admin/academics/timetableslot/">Timetable slots</a>{% endif %}; periods under {% if user|may_open:"/admin/academics/period/" %}<a href="/admin/academics/period/">Periods</a>{% endif %}.</td></tr>{% endfor %}</table></div>
 {% endblock %}

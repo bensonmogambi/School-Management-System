@@ -130,6 +130,8 @@ label { font-size: 13px; font-weight: 500; color: var(--ink-2); display: block; 
 .messages li.error { background: var(--bad-soft); color: var(--bad); border-color: #f6c7c8; }
 .messages li.warning { background: var(--warn-soft); color: var(--warn); border-color: #f6d6b6; }
 .muted { color: var(--muted); }
+.linkrow { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.linkrow:empty { display: none; }
 .right { text-align: right; }
 .bar { height: 8px; background: #e8ecf3; border-radius: 999px; overflow: hidden; min-width: 80px; }
 .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #3d7bff, var(--brand)); border-radius: 999px; }

@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% load humanize %}
-{% block actions %}<a class="btn small secondary" href="/admin/students/student/{{ s.pk }}/change/">Edit</a>
+{% extends "base.html" %}{% load access %}{% load humanize %}
+{% block actions %}{% if user|may_open:"/admin/students/student/" %}<a class="btn small secondary" href="/admin/students/student/{{ s.pk }}/change/">Edit</a>{% endif %}
 {% if user.role == "PRINCIPAL" or user.role == "DIRECTOR" or user.is_superuser %}<a class="btn small secondary" href="{% url 'student_export' s.pk %}">Data export</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="grid cols-2">

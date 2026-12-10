@@ -37,3 +37,36 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+# --- Related-record links in the back office ------------------------------------------------------------
+# On a read-only field Django links a related record (a class, an institution, a user) to its edit page even
+# when the person viewing cannot open that page, so the click ends in "403 Forbidden". Show plain text instead.
+import contextvars  # noqa: E402
+
+from django.contrib import admin as _admin  # noqa: E402
+from django.contrib.admin import helpers as _helpers  # noqa: E402
+
+_current_request = contextvars.ContextVar("admin_request", default=None)
+_each_context = _admin.AdminSite.each_context
+
+
+def _each_context_remembering_request(self, request):
+    _current_request.set(request)
+    return _each_context(self, request)
+
+
+_get_admin_url = _helpers.AdminReadonlyField.get_admin_url
+
+
+def _get_admin_url_if_allowed(self, remote_field, remote_obj):
+    request = _current_request.get()
+    opts = remote_field.model._meta
+    if request is not None and not (request.user.has_perm(f"{opts.app_label}.view_{opts.model_name}")
+                                    or request.user.has_perm(f"{opts.app_label}.change_{opts.model_name}")):
+        return str(remote_obj)
+    return _get_admin_url(self, remote_field, remote_obj)
+
+
+_admin.AdminSite.each_context = _each_context_remembering_request
+_helpers.AdminReadonlyField.get_admin_url = _get_admin_url_if_allowed

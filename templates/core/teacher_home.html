@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block content %}
 <div class="grid cols-2">
 <div class="card"><h2>My lessons today ({{ today|date:"l" }})</h2>
@@ -10,6 +10,6 @@
 <div class="card"><h2>My classes</h2>
 {% for s in streams %}<p><strong>{{ s }}</strong> · <a href="{% url 'take_attendance' s.pk %}">Take attendance</a> · <a href="{% url 'report_comments' s.pk %}">Report comments</a></p>
 {% empty %}<p class="muted">You are not a class teacher.</p>{% endfor %}
-<p><a class="btn" href="{% url 'marks_pick' %}">Enter marks</a> <a class="btn secondary" href="/admin/academics/homework/add/">Set homework</a></p>
+<p><a class="btn" href="{% url 'marks_pick' %}">Enter marks</a> {% if user|may_open:"/admin/academics/homework/add/" %}<a class="btn secondary" href="/admin/academics/homework/add/">Set homework</a>{% endif %}</p>
 </div></div>
 {% endblock %}

@@ -108,4 +108,5 @@ class PocketMoneyTransactionAdmin(ScopedAdmin):
         super().save_model(request, obj, form, change)
 
     def has_change_permission(self, request, obj=None):
-        return obj is None
+        # Recorded transactions are never edited; the list still needs the role's own permission.
+        return obj is None and super().has_change_permission(request, obj)

@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% load humanize %}
-{% block actions %}<a class="btn small secondary" href="/admin/finance/budget/add/">Add budget line</a>{% endblock %}
+{% extends "base.html" %}{% load access %}{% load humanize %}
+{% block actions %}{% if user|may_open:"/admin/finance/budget/add/" %}<a class="btn small secondary" href="/admin/finance/budget/add/">Add budget line</a>{% endif %}{% endblock %}
 {% block content %}
 <form method="get" class="form-row"><div><label>Year</label><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div></form>
 <div class="card"><table><tr><th>Department</th><th>Account</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Remaining</th><th>Used</th></tr>

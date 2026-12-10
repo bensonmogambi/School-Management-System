@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load access %}
 {% block content %}
 {% if allocations %}<div class="card"><h2>My subjects</h2><p class="muted">Pick an exam, then click your class.</p>
 <form method="get"><div class="form-row"><div><label>Exam</label><select name="exam" required>{% for e in exams %}<option value="{{ e.pk }}">{{ e }} ({{ e.institution }})</option>{% endfor %}</select></div></div>
@@ -10,5 +10,5 @@
 <div><label>Class</label><select name="stream">{% for s in streams %}<option value="{{ s.pk }}">{{ s.grade.institution.code }} {{ s }}</option>{% endfor %}</select></div>
 <div><label>Subject</label><select name="subject">{% for s in subjects %}<option value="{{ s.pk }}">{{ s.institution.code }} {{ s }}</option>{% endfor %}</select></div>
 <div><button class="btn">Open</button></div></form>
-<p class="muted">Exams are set up under <a href="/admin/academics/exam/">Exams</a>.</p></div>
+<p class="muted">Exams are set up under {% if user|may_open:"/admin/academics/exam/" %}<a href="/admin/academics/exam/">Exams</a>{% endif %}.</p></div>
 {% endblock %}
